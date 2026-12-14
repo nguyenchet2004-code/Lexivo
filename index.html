@@ -2146,12 +2146,15 @@
           <div class="home-srs-headline" id="homeSrsHeadline">Bạn có 8 thẻ cần ôn SRS hôm nay</div>
           <div class="home-srs-sub" id="homeSrsSub">Kho từ cá nhân: 8 từ · 3 bộ thẻ</div>
         </div>
-        <button type="button" class="home-cta-btn" id="homeStartStudyBtn">Bắt đầu ôn ngay →</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn-mini neutral" id="openSyncFromHomeBtn" title="Đồng bộ giữa máy tính và điện thoại">☁️ Đồng bộ</button>
+          <button type="button" class="home-cta-btn" id="homeStartStudyBtn">Bắt đầu ôn ngay →</button>
+        </div>
       </div>
 
       <article class="wotd-card" id="wotdCard">
         <div class="wotd-top-bar">
-          <span class="wotd-eyebrow">✨ Word of the Day</span>
+          <span class="wotd-eyebrow" id="wotdEyebrow">✨ Word of the Day</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn-mini neutral" id="wotdNextBtn">🔄 Đổi từ khác</button>
             <button type="button" class="btn-mini" id="wotdSaveBtn">⚡ Lưu vào bộ thẻ</button>
@@ -2468,6 +2471,7 @@
         <div class="corpus-status-actions">
           <button type="button" class="btn-mini" id="corpusAddWordBtn">+ Thêm từ</button>
           <button type="button" class="btn-mini neutral" id="corpusCsvBtn">📥 CSV</button>
+          <button type="button" class="btn-mini neutral" id="openSyncFromCorpusBtn" title="Đồng bộ Cloud & Sao lưu JSON">☁️ Đồng bộ</button>
           <button type="button" class="btn-mini danger hidden" id="corpusDeleteDeckBtn" title="Xóa bộ thẻ đang lọc">🗑️ Xóa bộ</button>
         </div>
       </div>
@@ -2727,6 +2731,46 @@
       <div class="modal-actions">
         <button type="button" class="btn" id="cancelDeleteDeckBtn" style="padding: 9px 14px; font-size: 0.86rem;">Hủy</button>
         <button type="button" class="btn btn-primary" id="confirmDeleteDeckBtn" style="padding: 9px 16px; font-size: 0.86rem; background: #dc2626; border-color: #dc2626;">Xóa bộ thẻ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Đồng bộ Online & Sao lưu JSON -->
+  <div class="modal-backdrop hidden" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal-box" style="max-width: 520px; max-height: 90vh; overflow-y: auto;">
+      <h2 id="syncModalTitle">☁️ Đồng bộ Online &amp; Sao lưu</h2>
+      <p style="margin-bottom: 10px;">Đồng bộ toàn bộ bộ thẻ, từ vựng và lịch ôn SRS giữa máy tính và iPhone qua GitHub Gist miễn phí, hoặc xuất tệp sao lưu <code>.json</code>.</p>
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="font-weight:700; font-size:0.86rem; color:#0f172a; margin-bottom:8px;">1. Đồng bộ Online qua GitHub Gist</div>
+        <div class="form-row" style="margin-bottom:8px;">
+          <label for="syncTokenInput">GitHub Token (chỉ cần quyền <code>gist</code>)</label>
+          <input type="password" class="modal-input" id="syncTokenInput" placeholder="ghp_... hoặc github_pat_..." autocomplete="off" />
+        </div>
+        <div class="form-row" style="margin-bottom:8px;">
+          <label for="syncGistIdInput">Mã đồng bộ (Gist ID - để trống khi đẩy lần đầu)</label>
+          <input type="text" class="modal-input" id="syncGistIdInput" placeholder="Tự tạo sau lần đầu Đẩy lên Cloud" autocomplete="off" />
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; color:#334155; margin-bottom:10px; cursor:pointer;">
+          <input type="checkbox" id="syncAutoPullCheck" />
+          <span>Tự động tải dữ liệu mới từ Cloud mỗi khi mở app</span>
+        </label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="syncPushBtn" style="padding:8px 14px; font-size:0.84rem;">⬆️ Đẩy lên Cloud</button>
+          <button type="button" class="btn" id="syncPullBtn" style="padding:8px 14px; font-size:0.84rem;">⬇️ Tải từ Cloud</button>
+        </div>
+        <div id="syncStatusText" style="margin-top:8px; font-size:0.78rem; color:#475569;">Chưa đồng bộ lần nào trên máy này.</div>
+        <div style="margin-top:6px; font-size:0.74rem; color:#64748b; line-height:1.4;">Cách lấy Token: vào GitHub -&gt; Settings -&gt; Developer settings -&gt; Personal access tokens -&gt; Tokens (classic) -&gt; Generate new token -&gt; tích chọn duy nhất ô <b>gist</b>.</div>
+      </div>
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="font-weight:700; font-size:0.86rem; color:#0f172a; margin-bottom:8px;">2. Chuyển nhanh bằng tệp (.json) không cần tài khoản</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="exportBackupJsonBtn" style="padding:8px 14px; font-size:0.84rem;">💾 Xuất sao lưu (.json)</button>
+          <button type="button" class="btn" id="importBackupJsonBtn" style="padding:8px 14px; font-size:0.84rem;">📂 Khôi phục (.json)</button>
+          <input type="file" id="importBackupJsonInput" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="closeSyncModalBtn" style="padding: 9px 16px; font-size: 0.86rem;">Đóng</button>
       </div>
     </div>
   </div>
@@ -3201,6 +3245,7 @@
     const homeQuickCorpusBtn = document.getElementById("homeQuickCorpusBtn");
     const homeQuickDictBtn = document.getElementById("homeQuickDictBtn");
 
+    const wotdEyebrowEl = document.getElementById("wotdEyebrow");
     const wotdNextBtn = document.getElementById("wotdNextBtn");
     const wotdSaveBtn = document.getElementById("wotdSaveBtn");
     const wotdWordEl = document.getElementById("wotdWord");
@@ -3407,6 +3452,19 @@
     const deleteDeckDesc = document.getElementById("deleteDeckDesc");
     const cancelDeleteDeckBtn = document.getElementById("cancelDeleteDeckBtn");
     const confirmDeleteDeckBtn = document.getElementById("confirmDeleteDeckBtn");
+    const openSyncFromHomeBtn = document.getElementById("openSyncFromHomeBtn");
+    const openSyncFromCorpusBtn = document.getElementById("openSyncFromCorpusBtn");
+    const syncModal = document.getElementById("syncModal");
+    const syncTokenInput = document.getElementById("syncTokenInput");
+    const syncGistIdInput = document.getElementById("syncGistIdInput");
+    const syncAutoPullCheck = document.getElementById("syncAutoPullCheck");
+    const syncPushBtn = document.getElementById("syncPushBtn");
+    const syncPullBtn = document.getElementById("syncPullBtn");
+    const syncStatusText = document.getElementById("syncStatusText");
+    const exportBackupJsonBtn = document.getElementById("exportBackupJsonBtn");
+    const importBackupJsonBtn = document.getElementById("importBackupJsonBtn");
+    const importBackupJsonInput = document.getElementById("importBackupJsonInput");
+    const closeSyncModalBtn = document.getElementById("closeSyncModalBtn");
 
     let editingWordId = null;
     let deletingWordId = null;
@@ -6040,8 +6098,171 @@
       }
     ];
 
-    const todaySeed = Math.floor(Date.now() / DAY_MS);
-    let currentWotdIndex = todaySeed % WOTD_NEWS_POOL.length;
+    const WOTD_ONLINE_BANK = [
+      "watershed", "guardrails", "galvanize", "weaponize", "dichotomy", "unprecedented",
+      "ubiquitous", "mitigate", "exacerbate", "proliferate", "disseminate", "pragmatic",
+      "ephemeral", "ambiguous", "resilient", "paradigm", "catalyst", "detrimental",
+      "stringent", "unravel", "scrutiny", "repercussion", "complacent", "disparity",
+      "consensus", "viable", "lucrative", "inevitable", "fluctuate", "deteriorate",
+      "alleviate", "advocate", "culminate", "bolster", "undermine", "circumvent",
+      "ramification", "plausible", "predominant", "pervasive", "conducive", "contentious",
+      "obsolete", "tangible", "intrinsic", "arbitrary", "cogent", "coherent",
+      "corroborate", "delineate", "depict", "divergent", "eclectic", "elicit",
+      "emulate", "encompass", "endeavor", "endorse", "engender", "entail",
+      "equitable", "erratic", "escalate", "evoke", "exemplify", "exhaustive",
+      "expedite", "explicit", "extrapolate", "fabricate", "facilitate", "feasible",
+      "foster", "frivolous", "frugal", "futile", "glean", "gregarious",
+      "hamper", "haphazard", "harbinger", "hegemony", "heterogeneous", "hierarchy",
+      "homogeneous", "hypothetical", "imminent", "impair", "impartial", "impede",
+      "imperative", "impetus", "implement", "implicit", "inadvertent", "incentive",
+      "incessant", "incisive", "inclusive", "incongruous", "indigenous", "indispensable",
+      "induce", "inert", "infer", "inherent", "inhibit", "innate",
+      "innocuous", "innovate", "insatiable", "insightful", "insinuate", "instigate",
+      "integral", "integrity", "intricate", "inundate", "invaluable", "invoke",
+      "irrefutable", "juxtapose", "languish", "latent", "laudable", "legitimate",
+      "lenient", "leverage", "lucid", "magnitude", "malleable", "mandate",
+      "manifest", "marginalize", "mediate", "meticulous", "monotonous", "mundane",
+      "negate", "negligible", "nuance", "nurture", "oblivious", "obscure",
+      "omnipresent", "opaque", "optimal", "oscillate", "ostensible", "outweigh",
+      "overhaul", "paradox", "paramount", "perceive", "perennial", "peripheral",
+      "perpetuate", "perspicacious", "pertinent", "pivotal", "plethora", "polarize",
+      "pragmatism", "precarious", "preclude", "precursor", "prevalent", "profound",
+      "prohibit", "prolific", "propensity", "proponent", "prospect", "prudent",
+      "quantify", "reconcile", "redundant", "refute", "reiterate", "relinquish",
+      "replete", "repress", "retaliate", "reticent", "rigorous", "robust",
+      "rudimentary", "salient", "sanction", "saturate", "scarcity", "skeptical",
+      "sporadic", "stagnant", "staunch", "stigma", "stimulate", "stipulate",
+      "substantiate", "subtle", "succinct", "superficial", "supersede", "supplement",
+      "surpass", "susceptible", "sustain", "synopsis", "tacit", "tenacious",
+      "tentative", "terse", "thrive", "transient", "ubiquity", "unanimous",
+      "unfettered", "unwarranted", "validate", "vehement", "venerable", "verbose",
+      "versatile", "vicarious", "vigilant", "vindicate", "volatile", "wane",
+      "warrant", "zealous"
+    ];
+
+    function getLocalDateKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function hashDateKey(dateKey) {
+      let h = 2166136261;
+      for (let i = 0; i < dateKey.length; i++) {
+        h ^= dateKey.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h >>> 0);
+    }
+
+    let wotdDateKey = getLocalDateKey();
+    let currentWotdBankIndex = hashDateKey(wotdDateKey) % WOTD_ONLINE_BANK.length;
+    let activeWotdItem = WOTD_NEWS_POOL[0];
+    let wotdFetchSeq = 0;
+
+    function loadWotdCache() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("ielts_vocab_wotd_cache_v1") || "null");
+        if (raw && typeof raw === "object") return raw;
+      } catch (e) {}
+      return null;
+    }
+
+    function saveWotdCache(dateKey, item) {
+      try {
+        localStorage.setItem("ielts_vocab_wotd_cache_v1", JSON.stringify({ dateKey, item }));
+      } catch (e) {}
+    }
+
+    async function fetchOnlineWotdEntry(wordStr) {
+      const clean = wordStr.trim().toLowerCase();
+      const curated = WOTD_NEWS_POOL.find((x) => getCleanHeadword(x.word).toLowerCase() === clean);
+      if (curated) return curated;
+
+      try {
+        const [freeRes, wikRes, dmRes, wikiSummaryRes] = await Promise.allSettled([
+          fetchFreeDictEntry(clean),
+          fetchWiktionaryEntry(clean),
+          fetchDatamuseEnrichment(clean),
+          fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(clean)}`).then((r) => (r.ok ? r.json() : null))
+        ]);
+
+        const freeEntry = freeRes.status === "fulfilled" ? freeRes.value : null;
+        const wikEntry = wikRes.status === "fulfilled" ? wikRes.value : null;
+        const dm = dmRes.status === "fulfilled" && dmRes.value
+          ? dmRes.value
+          : { synonyms: [], antonyms: [], collocations: [], wordFamily: [] };
+        const wikiSummary = wikiSummaryRes.status === "fulfilled" ? wikiSummaryRes.value : null;
+
+        let ipaUk = "";
+        let ipaUs = "";
+        if (freeEntry && Array.isArray(freeEntry.phonetics)) {
+          freeEntry.phonetics.forEach((p) => {
+            if (!p || !p.text) return;
+            const audio = (p.audio || "").toLowerCase();
+            if (audio.includes("-uk") && !ipaUk) ipaUk = p.text;
+            else if (audio.includes("-us") && !ipaUs) ipaUs = p.text;
+            else if (!ipaUk) ipaUk = p.text;
+          });
+        }
+        if (!ipaUs) ipaUs = ipaUk;
+
+        const meanings = (freeEntry && Array.isArray(freeEntry.meanings) && freeEntry.meanings.length > 0)
+          ? freeEntry.meanings
+          : (wikEntry && Array.isArray(wikEntry.meanings) ? wikEntry.meanings : []);
+
+        if (meanings.length === 0) return null;
+
+        const firstMeaning = meanings[0];
+        const posRaw = (firstMeaning.partOfSpeech || "").toLowerCase();
+        const posMap = { noun: "n", verb: "v", adjective: "adj", adverb: "adv" };
+        const posShort = posMap[posRaw] || posRaw || "word";
+
+        let enDef = "";
+        const examples = [];
+        for (const m of meanings) {
+          for (const d of (m.definitions || [])) {
+            if (!enDef && d.definition) enDef = d.definition;
+            if (d.example && examples.length < 2) examples.push(d.example);
+          }
+        }
+        if (!enDef) return null;
+
+        const viDef = await fetchVietnameseTranslation(clean, enDef);
+        const famHint = dm.wordFamily && dm.wordFamily.length > 0
+          ? `Họ từ liên quan: ${dm.wordFamily.join(", ")}.`
+          : "";
+        const wikiExtract = wikiSummary && wikiSummary.extract && wikiSummary.type === "standard"
+          ? wikiSummary.extract.slice(0, 220)
+          : "";
+        const story = wikiExtract
+          ? `Ngữ cảnh học thuật & báo chí: ${wikiExtract}${wikiSummary.extract.length > 220 ? "..." : ""} ${famHint}`.trim()
+          : `Từ "${clean}" thuộc nhóm từ vựng C1-C2 xuất hiện thường xuyên trong báo chí quốc tế và bài đọc IELTS Academic. ${famHint || "Bạn có thể bấm nghe phát âm UK/US và xem tin tức thực tế bên dưới để nắm ngữ cảnh tự nhiên."}`;
+
+        return {
+          word: `${clean} (${posShort})`,
+          queryTerm: clean,
+          cefr: "C1-C2",
+          register: "formal",
+          attitude: "",
+          grammar: "",
+          ipaUk,
+          ipaUs,
+          viDef: viDef || "Từ vựng học thuật C1-C2 (xem định nghĩa tiếng Anh bên dưới)",
+          enDef,
+          story,
+          examples,
+          collocations: dm.collocations || [],
+          synonyms: dm.synonyms || [],
+          antonyms: dm.antonyms || [],
+          wordFamily: dm.wordFamily || [],
+          isLiveOnline: true
+        };
+      } catch (e) {
+        return null;
+      }
+    }
 
     function updateHomeSummary() {
       const now = new Date();
@@ -6089,8 +6310,12 @@
       } catch (e) {}
     }
 
-    function renderWordOfTheDay() {
-      const item = WOTD_NEWS_POOL[currentWotdIndex];
+    function applyWotdToDom(item, statusNote = "") {
+      activeWotdItem = item;
+      const todayDisplay = new Date().toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+      wotdEyebrowEl.textContent = statusNote
+        ? `✨ Word of the Day · ${todayDisplay} · ${statusNote}`
+        : `✨ Word of the Day · ${todayDisplay}`;
       wotdWordEl.textContent = item.word;
       wotdCefrEl.textContent = item.cefr;
       wotdIpaEl.textContent = [
@@ -6136,6 +6361,60 @@
       wotdSaveBtn.textContent = alreadySaved ? "✅ Đã có trong bộ thẻ" : "⚡ Lưu vào bộ thẻ";
 
       loadWotdLiveNews(item);
+    }
+
+    async function renderWordOfTheDay(forceNew = false) {
+      const currentKey = getLocalDateKey();
+      if (currentKey !== wotdDateKey && !forceNew) {
+        wotdDateKey = currentKey;
+        currentWotdBankIndex = hashDateKey(currentKey) % WOTD_ONLINE_BANK.length;
+      }
+
+      if (!forceNew) {
+        const cached = loadWotdCache();
+        if (cached && cached.dateKey === currentKey && cached.item) {
+          applyWotdToDom(cached.item, cached.item.isLiveOnline ? "Online" : "");
+          return;
+        }
+      }
+
+      const targetWord = WOTD_ONLINE_BANK[currentWotdBankIndex];
+      const seq = ++wotdFetchSeq;
+      const curated = WOTD_NEWS_POOL.find((x) => getCleanHeadword(x.word).toLowerCase() === targetWord);
+      if (curated) {
+        applyWotdToDom(curated, "Online");
+        if (!forceNew) saveWotdCache(currentKey, curated);
+        return;
+      }
+
+      const fallbackItem = WOTD_NEWS_POOL[currentWotdBankIndex % WOTD_NEWS_POOL.length];
+      applyWotdToDom({
+        word: targetWord,
+        queryTerm: targetWord,
+        cefr: "C1-C2",
+        register: "formal",
+        attitude: "",
+        grammar: "",
+        ipaUk: "",
+        ipaUs: "",
+        viDef: "Đang tải nghĩa trực tuyến...",
+        enDef: "Fetching live Cambridge-style definition...",
+        story: "Đang kết nối từ điển trực tuyến để lấy ngữ cảnh và họ từ cho từ vựng hôm nay.",
+        examples: [],
+        collocations: [],
+        synonyms: [],
+        antonyms: [],
+        wordFamily: []
+      }, "Đang tải...");
+
+      const liveItem = await fetchOnlineWotdEntry(targetWord);
+      if (seq !== wotdFetchSeq) return;
+      if (liveItem) {
+        applyWotdToDom(liveItem, "Online");
+        if (!forceNew) saveWotdCache(currentKey, liveItem);
+      } else {
+        applyWotdToDom(fallbackItem, "Offline");
+      }
     }
 
     function renderHome() {
@@ -6472,17 +6751,23 @@
     homeQuickCorpusBtn.addEventListener("click", () => switchMode("corpus"));
     homeQuickDictBtn.addEventListener("click", () => switchMode("dict"));
 
-    wotdUkBtn.addEventListener("click", () => speakWord(WOTD_NEWS_POOL[currentWotdIndex].word, "uk"));
-    wotdUsBtn.addEventListener("click", () => speakWord(WOTD_NEWS_POOL[currentWotdIndex].word, "us"));
+    wotdUkBtn.addEventListener("click", () => speakWord(activeWotdItem.word, "uk"));
+    wotdUsBtn.addEventListener("click", () => speakWord(activeWotdItem.word, "us"));
     wotdNextBtn.addEventListener("click", () => {
-      currentWotdIndex = (currentWotdIndex + 1) % WOTD_NEWS_POOL.length;
-      renderWordOfTheDay();
+      const step = 1 + Math.floor(Math.random() * 17);
+      currentWotdBankIndex = (currentWotdBankIndex + step) % WOTD_ONLINE_BANK.length;
+      renderWordOfTheDay(true);
     });
     wotdSaveBtn.addEventListener("click", () => {
-      const item = WOTD_NEWS_POOL[currentWotdIndex];
       const targetDeck = activeDeck !== "ALL" && decks.includes(activeDeck) ? activeDeck : (decks[0] || "Policy & Society");
-      saveCardDirectlyFromDict(item, targetDeck);
+      saveCardDirectlyFromDict(activeWotdItem, targetDeck);
       renderHome();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && getLocalDateKey() !== wotdDateKey) {
+        renderHome();
+      }
     });
 
     tabStudyBtn.addEventListener("click", () => switchMode("study"));
@@ -6637,12 +6922,14 @@
         || !csvModal.classList.contains("hidden")
         || !wordEditorModal.classList.contains("hidden")
         || !deleteWordModal.classList.contains("hidden")
-        || !deleteDeckModal.classList.contains("hidden");
+        || !deleteDeckModal.classList.contains("hidden")
+        || !syncModal.classList.contains("hidden");
       if (modalOpen) {
         if (e.key === "Escape") {
           closeWordEditorModal();
           closeDeleteWordModal();
           closeDeleteDeckModal();
+          closeSyncModal();
           closeCsvModal();
           closeNewDeckModal();
           closeResetSrsModal();
@@ -6717,6 +7004,254 @@
           document.head.appendChild(mLink);
         }
       } catch (e) {}
+    }
+
+    // 14B. ĐỒNG BỘ ONLINE (GITHUB GIST) & SAO LƯU JSON
+    const SYNC_CFG_KEY = "ielts_vocab_sync_cfg_v1";
+
+    function loadSyncConfig() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || "{}");
+        return {
+          token: typeof cfg.token === "string" ? cfg.token : "",
+          gistId: typeof cfg.gistId === "string" ? cfg.gistId : "",
+          autoPull: Boolean(cfg.autoPull),
+          lastSyncAt: typeof cfg.lastSyncAt === "string" ? cfg.lastSyncAt : ""
+        };
+      } catch (e) {
+        return { token: "", gistId: "", autoPull: false, lastSyncAt: "" };
+      }
+    }
+
+    function saveSyncConfig(cfg) {
+      try {
+        localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    function updateSyncStatusLabel(msg) {
+      if (msg) {
+        syncStatusText.textContent = msg;
+        return;
+      }
+      const cfg = loadSyncConfig();
+      syncStatusText.textContent = cfg.lastSyncAt
+        ? `Đồng bộ gần nhất: ${new Date(cfg.lastSyncAt).toLocaleString("vi-VN")}`
+        : "Chưa đồng bộ lần nào trên máy này.";
+    }
+
+    function openSyncModal() {
+      const cfg = loadSyncConfig();
+      syncTokenInput.value = cfg.token;
+      syncGistIdInput.value = cfg.gistId;
+      syncAutoPullCheck.checked = cfg.autoPull;
+      updateSyncStatusLabel();
+      syncModal.classList.remove("hidden");
+    }
+
+    function closeSyncModal() {
+      syncModal.classList.add("hidden");
+    }
+
+    function persistSyncInputsFromUi() {
+      const cfg = loadSyncConfig();
+      cfg.token = syncTokenInput.value.trim();
+      cfg.gistId = syncGistIdInput.value.trim();
+      cfg.autoPull = syncAutoPullCheck.checked;
+      saveSyncConfig(cfg);
+      return cfg;
+    }
+
+    function buildSyncPayload() {
+      return {
+        app: "LexiIELTS",
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        decks,
+        vocabCorpus,
+        srsMap,
+        highScores
+      };
+    }
+
+    function applySyncPayload(payload) {
+      if (!payload || !Array.isArray(payload.vocabCorpus)) {
+        throw new Error("Dữ liệu sao lưu không hợp lệ.");
+      }
+      vocabCorpus = payload.vocabCorpus;
+      if (Array.isArray(payload.decks)) {
+        decks = payload.decks;
+      } else {
+        const s = new Set();
+        vocabCorpus.forEach((w) => { if (w.deck) s.add(w.deck); });
+        decks = Array.from(s);
+      }
+      if (payload.srsMap && typeof payload.srsMap === "object") {
+        srsMap = payload.srsMap;
+      }
+      if (payload.highScores && typeof payload.highScores === "object") {
+        highScores = {
+          match: Number(payload.highScores.match) || 0,
+          cloze: Number(payload.highScores.cloze) || 0,
+          reflex: Number(payload.highScores.reflex) || 0,
+          spelling: Number(payload.highScores.spelling) || 0
+        };
+        try {
+          localStorage.setItem("ielts_vocab_highscores_v1", JSON.stringify(highScores));
+        } catch (e) {}
+        updateHighScoreBadges();
+      }
+      activeDeck = "ALL";
+      expandedEntryId = null;
+      saveDecks();
+      saveCorpus();
+      saveSrsMap();
+      rebuildQueue();
+    }
+
+    async function pushToGitHubGist() {
+      const cfg = persistSyncInputsFromUi();
+      if (!cfg.token) {
+        showToast("Hãy nhập GitHub Token có quyền gist trước nhé.");
+        syncTokenInput.focus();
+        return;
+      }
+      syncPushBtn.disabled = true;
+      updateSyncStatusLabel("Đang đẩy dữ liệu lên Cloud...");
+      try {
+        const payload = buildSyncPayload();
+        const body = {
+          description: "LexiIELTS Personal Vocabulary & SRS Sync",
+          public: false,
+          files: {
+            "lexi-ielts-sync.json": {
+              content: JSON.stringify(payload)
+            }
+          }
+        };
+        const url = cfg.gistId
+          ? `https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`
+          : "https://api.github.com/gists";
+        const method = cfg.gistId ? "PATCH" : "POST";
+        const res = await fetch(url, {
+          method,
+          headers: {
+            "Authorization": `Bearer ${cfg.token}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) {
+          throw new Error(`GitHub trả về mã lỗi ${res.status}`);
+        }
+        const data = await res.json();
+        cfg.gistId = data.id || cfg.gistId;
+        cfg.lastSyncAt = payload.updatedAt;
+        saveSyncConfig(cfg);
+        syncGistIdInput.value = cfg.gistId;
+        updateSyncStatusLabel(`Đã đẩy lên Cloud thành công (${vocabCorpus.length} từ, ${decks.length} bộ).`);
+        showToast("☁️ Đã đẩy toàn bộ dữ liệu lên Cloud!");
+      } catch (err) {
+        updateSyncStatusLabel(`Lỗi đẩy dữ liệu: ${err.message || "Kiểm tra lại Token/Gist ID và mạng."}`);
+        showToast("Không đẩy được lên Cloud. Hãy kiểm tra Token hoặc mạng.");
+      } finally {
+        syncPushBtn.disabled = false;
+      }
+    }
+
+    async function pullFromGitHubGist(silent = false) {
+      const cfg = silent ? loadSyncConfig() : persistSyncInputsFromUi();
+      if (!cfg.token || !cfg.gistId) {
+        if (!silent) showToast("Cần nhập đủ GitHub Token và Mã đồng bộ (Gist ID).");
+        return;
+      }
+      if (!silent) {
+        syncPullBtn.disabled = true;
+        updateSyncStatusLabel("Đang tải dữ liệu từ Cloud...");
+      }
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
+          headers: {
+            "Authorization": `Bearer ${cfg.token}`,
+            "Accept": "application/vnd.github+json"
+          }
+        });
+        if (!res.ok) {
+          throw new Error(`GitHub trả về mã lỗi ${res.status}`);
+        }
+        const data = await res.json();
+        const fileObj = data && data.files && data.files["lexi-ielts-sync.json"];
+        if (!fileObj || !fileObj.content) {
+          throw new Error("Không tìm thấy tệp dữ liệu trong Gist này.");
+        }
+        const payload = JSON.parse(fileObj.content);
+        if (silent && cfg.lastSyncAt && payload.updatedAt && payload.updatedAt <= cfg.lastSyncAt) {
+          return;
+        }
+        applySyncPayload(payload);
+        cfg.lastSyncAt = payload.updatedAt || new Date().toISOString();
+        saveSyncConfig(cfg);
+        if (!silent) {
+          updateSyncStatusLabel(`Đã tải về thành công (${vocabCorpus.length} từ, ${decks.length} bộ).`);
+          showToast(`⬇️ Đã đồng bộ ${vocabCorpus.length} từ từ Cloud về máy!`);
+        } else {
+          showToast(`☁️ Đã tự động cập nhật ${vocabCorpus.length} từ mới từ Cloud.`);
+        }
+      } catch (err) {
+        if (!silent) {
+          updateSyncStatusLabel(`Lỗi tải dữ liệu: ${err.message || "Kiểm tra lại Token/Gist ID."}`);
+          showToast("Không tải được từ Cloud. Hãy kiểm tra lại mã Gist ID.");
+        }
+      } finally {
+        if (!silent) syncPullBtn.disabled = false;
+      }
+    }
+
+    openSyncFromHomeBtn.addEventListener("click", openSyncModal);
+    openSyncFromCorpusBtn.addEventListener("click", openSyncModal);
+    closeSyncModalBtn.addEventListener("click", closeSyncModal);
+    syncModal.addEventListener("click", (e) => {
+      if (e.target === syncModal) closeSyncModal();
+    });
+    syncAutoPullCheck.addEventListener("change", persistSyncInputsFromUi);
+    syncPushBtn.addEventListener("click", pushToGitHubGist);
+    syncPullBtn.addEventListener("click", () => pullFromGitHubGist(false));
+
+    exportBackupJsonBtn.addEventListener("click", () => {
+      const payload = buildSyncPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lexi-ielts-backup-${getLocalDateKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("💾 Đã xuất tệp sao lưu toàn bộ dữ liệu (.json)!");
+    });
+
+    importBackupJsonBtn.addEventListener("click", () => importBackupJsonInput.click());
+    importBackupJsonInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const rawText = await file.text();
+        const payload = JSON.parse(rawText);
+        applySyncPayload(payload);
+        updateSyncStatusLabel(`Đã khôi phục từ tệp (${vocabCorpus.length} từ, ${decks.length} bộ).`);
+        showToast(`📂 Đã khôi phục ${vocabCorpus.length} từ vựng và lịch ôn SRS!`);
+      } catch (err) {
+        showToast("Tệp sao lưu .json không đúng định dạng LexiIELTS.");
+      } finally {
+        importBackupJsonInput.value = "";
+      }
+    });
+
+    const initSyncCfg = loadSyncConfig();
+    if (initSyncCfg.autoPull && initSyncCfg.token && initSyncCfg.gistId) {
+      pullFromGitHubGist(true);
     }
 
     // Khởi tạo ban đầu
