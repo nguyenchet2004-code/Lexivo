@@ -2231,6 +2231,7 @@
           <button type="button" class="btn-mini neutral" id="openNewDeckBtn">+ Bộ mới</button>
           <button type="button" class="btn-mini" id="openAddWordBtn">+ Thêm từ</button>
           <button type="button" class="btn-mini neutral" id="openCsvBtn">📥 CSV</button>
+          <button type="button" class="btn-mini danger hidden" id="openDeleteDeckBtn" title="Xóa bộ thẻ đang chọn">🗑️ Xóa bộ</button>
         </div>
       </div>
 
@@ -2467,6 +2468,7 @@
         <div class="corpus-status-actions">
           <button type="button" class="btn-mini" id="corpusAddWordBtn">+ Thêm từ</button>
           <button type="button" class="btn-mini neutral" id="corpusCsvBtn">📥 CSV</button>
+          <button type="button" class="btn-mini danger hidden" id="corpusDeleteDeckBtn" title="Xóa bộ thẻ đang lọc">🗑️ Xóa bộ</button>
         </div>
       </div>
 
@@ -2717,6 +2719,18 @@
     </div>
   </div>
 
+  <!-- Modal xác nhận xóa bộ thẻ -->
+  <div class="modal-backdrop hidden" id="deleteDeckModal" role="dialog" aria-modal="true" aria-labelledby="deleteDeckTitle">
+    <div class="modal-box">
+      <h2 id="deleteDeckTitle">Xóa bộ thẻ này?</h2>
+      <p id="deleteDeckDesc">Bạn có chắc muốn xóa bộ thẻ này cùng toàn bộ từ vựng và tiến độ SRS bên trong không?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="cancelDeleteDeckBtn" style="padding: 9px 14px; font-size: 0.86rem;">Hủy</button>
+        <button type="button" class="btn btn-primary" id="confirmDeleteDeckBtn" style="padding: 9px 16px; font-size: 0.86rem; background: #dc2626; border-color: #dc2626;">Xóa bộ thẻ</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -2936,7 +2950,7 @@
     function loadCorpus() {
       try {
         const saved = JSON.parse(localStorage.getItem("ielts_vocab_corpus_v1") || "null");
-        if (Array.isArray(saved) && saved.length > 0) return saved;
+        if (Array.isArray(saved)) return saved;
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_CORPUS));
     }
@@ -3154,11 +3168,15 @@
         if (w.deck) set.add(w.deck);
       });
       try {
-        const saved = JSON.parse(localStorage.getItem("ielts_vocab_decks_v1") || "[]");
-        if (Array.isArray(saved)) {
-          saved.forEach((d) => {
-            if (typeof d === "string" && d.trim()) set.add(d.trim());
-          });
+        const rawDecks = localStorage.getItem("ielts_vocab_decks_v1");
+        if (rawDecks !== null) {
+          const saved = JSON.parse(rawDecks);
+          if (Array.isArray(saved)) {
+            saved.forEach((d) => {
+              if (typeof d === "string" && d.trim()) set.add(d.trim());
+            });
+            return Array.from(set);
+          }
         }
       } catch (e) {}
       if (set.size === 0) DEFAULT_DECKS.forEach((d) => set.add(d));
@@ -3378,13 +3396,21 @@
     const cancelWordEditorBtn = document.getElementById("cancelWordEditorBtn");
     const saveWordEditorBtn = document.getElementById("saveWordEditorBtn");
 
+    const openDeleteDeckBtn = document.getElementById("openDeleteDeckBtn");
+    const corpusDeleteDeckBtn = document.getElementById("corpusDeleteDeckBtn");
     const deleteWordModal = document.getElementById("deleteWordModal");
     const deleteWordDesc = document.getElementById("deleteWordDesc");
     const cancelDeleteWordBtn = document.getElementById("cancelDeleteWordBtn");
     const confirmDeleteWordBtn = document.getElementById("confirmDeleteWordBtn");
 
+    const deleteDeckModal = document.getElementById("deleteDeckModal");
+    const deleteDeckDesc = document.getElementById("deleteDeckDesc");
+    const cancelDeleteDeckBtn = document.getElementById("cancelDeleteDeckBtn");
+    const confirmDeleteDeckBtn = document.getElementById("confirmDeleteDeckBtn");
+
     let editingWordId = null;
     let deletingWordId = null;
+    let deletingDeckName = null;
 
     const toastEl = document.getElementById("toast");
 
@@ -3984,10 +4010,16 @@
       gameDeckSelect.value = decks.includes(prevGameVal) ? prevGameVal : "ALL";
       corpusDeckFilter.value = decks.includes(prevCorpusVal) ? prevCorpusVal : "ALL";
       corpusCountBadge.textContent = String(vocabCorpus.length);
+
+      const canDeleteStudyDeck = activeDeck !== "ALL" && decks.includes(activeDeck);
+      openDeleteDeckBtn.classList.toggle("hidden", !canDeleteStudyDeck);
+      const canDeleteCorpusDeck = corpusDeckFilter.value !== "ALL" && decks.includes(corpusDeckFilter.value);
+      corpusDeleteDeckBtn.classList.toggle("hidden", !canDeleteCorpusDeck);
     }
 
     function renderCompactDeckList() {
       const selectedDeck = corpusDeckFilter.value || "ALL";
+      corpusDeleteDeckBtn.classList.toggle("hidden", selectedDeck === "ALL" || !decks.includes(selectedDeck));
       const baseItems = getDeckItems(selectedDeck);
       const q = (corpusSearchInput.value || "").trim().toLowerCase();
 
@@ -6375,6 +6407,42 @@
       showToast(`Đã xóa từ "${target ? target.word : ""}" khỏi kho.`);
     }
 
+    function openDeleteDeckModal(deckName) {
+      const targetDeck = typeof deckName === "string" ? deckName : activeDeck;
+      if (!targetDeck || targetDeck === "ALL" || !decks.includes(targetDeck)) return;
+      deletingDeckName = targetDeck;
+      const count = getDeckItems(targetDeck).length;
+      deleteDeckDesc.textContent = count > 0
+        ? `Bạn có chắc muốn xóa bộ thẻ "${targetDeck}" cùng toàn bộ ${count} từ vựng và lịch ôn SRS bên trong không? Hành động này không thể hoàn tác.`
+        : `Bạn có chắc muốn xóa bộ thẻ trống "${targetDeck}" không?`;
+      deleteDeckModal.classList.remove("hidden");
+    }
+
+    function closeDeleteDeckModal() {
+      deleteDeckModal.classList.add("hidden");
+      deletingDeckName = null;
+    }
+
+    function confirmDeleteDeck() {
+      if (!deletingDeckName) return;
+      const targetDeck = deletingDeckName;
+      const removedWords = vocabCorpus.filter((w) => w.deck === targetDeck);
+      const removedIds = new Set(removedWords.map((w) => w.id));
+      decks = decks.filter((d) => d !== targetDeck);
+      vocabCorpus = vocabCorpus.filter((w) => w.deck !== targetDeck);
+      removedIds.forEach((id) => { delete srsMap[id]; });
+      if (expandedEntryId && removedIds.has(expandedEntryId)) expandedEntryId = null;
+      if (activeDeck === targetDeck) activeDeck = "ALL";
+      if (gameDeckSelect.value === targetDeck) gameDeckSelect.value = "ALL";
+      if (corpusDeckFilter.value === targetDeck) corpusDeckFilter.value = "ALL";
+      saveDecks();
+      saveCorpus();
+      saveSrsMap();
+      closeDeleteDeckModal();
+      rebuildQueue();
+      showToast(`Đã xóa bộ thẻ "${targetDeck}"${removedWords.length > 0 ? ` (${removedWords.length} từ)` : ""}.`);
+    }
+
     // 13. HÀNH ĐỘNG FLASHCARD CƠ BẢN
     function toggleFlip() {
       if (studyQueue.length === 0) return;
@@ -6429,8 +6497,10 @@
 
     corpusSearchInput.addEventListener("input", renderCompactDeckList);
     corpusDeckFilter.addEventListener("change", renderCompactDeckList);
+    openDeleteDeckBtn.addEventListener("click", () => openDeleteDeckModal(activeDeck));
     corpusAddWordBtn.addEventListener("click", () => openWordEditorModal(null));
     corpusCsvBtn.addEventListener("click", openCsvModal);
+    corpusDeleteDeckBtn.addEventListener("click", () => openDeleteDeckModal(corpusDeckFilter.value));
 
     reverseToggleBtn.addEventListener("click", toggleReverseMode);
     openAddWordFromEmptyBtn.addEventListener("click", () => openWordEditorModal(null));
@@ -6534,6 +6604,12 @@
       if (e.target === deleteWordModal) closeDeleteWordModal();
     });
 
+    cancelDeleteDeckBtn.addEventListener("click", closeDeleteDeckModal);
+    confirmDeleteDeckBtn.addEventListener("click", confirmDeleteDeck);
+    deleteDeckModal.addEventListener("click", (e) => {
+      if (e.target === deleteDeckModal) closeDeleteDeckModal();
+    });
+
     // Sự kiện Modal Bộ thẻ & SRS
     cancelDeckBtn.addEventListener("click", closeNewDeckModal);
     saveDeckBtn.addEventListener("click", handleSaveNewDeck);
@@ -6560,11 +6636,13 @@
         || !resetSrsModal.classList.contains("hidden")
         || !csvModal.classList.contains("hidden")
         || !wordEditorModal.classList.contains("hidden")
-        || !deleteWordModal.classList.contains("hidden");
+        || !deleteWordModal.classList.contains("hidden")
+        || !deleteDeckModal.classList.contains("hidden");
       if (modalOpen) {
         if (e.key === "Escape") {
           closeWordEditorModal();
           closeDeleteWordModal();
+          closeDeleteDeckModal();
           closeCsvModal();
           closeNewDeckModal();
           closeResetSrsModal();
