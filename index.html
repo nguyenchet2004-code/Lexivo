@@ -11,6 +11,9 @@
   <link id="pwaFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231d2a57'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='105' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='78' fill='%23ffffff'%3EL%3C/text%3E%3Ctext x='90' y='145' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='26' letter-spacing='3' fill='%23bfdbfe'%3EIELTS%3C/text%3E%3C/svg%3E" />
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
   <title>LexiIELTS - Từ vựng IELTS C1-C2</title>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --bg: #f4f6fb;
@@ -2121,6 +2124,172 @@
       .srs-rate-grid { grid-template-columns: repeat(2, 1fr); }
       .shortcut-note { display: none; }
     }
+
+    body.role-student .manager-only {
+      display: none !important;
+    }
+
+    .student-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .student-banner-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #1e3a8a;
+    }
+    .student-banner-sub {
+      font-size: 0.78rem;
+      color: #334155;
+      margin-top: 2px;
+    }
+
+    .assignments-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .assignments-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .assignments-head h3 {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .assign-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .assign-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+    .assign-item.done {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .assign-item.overdue {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .assign-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .assign-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .assign-badge.done { background: #dcfce7; color: #166534; }
+    .assign-badge.pending { background: #dbeafe; color: #1d4ed8; }
+    .assign-badge.overdue { background: #fee2e2; color: #b91c1c; }
+
+    .mgr-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .mgr-tab-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mgr-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .mgr-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .mgr-deck-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0;
+    }
+    .mgr-deck-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .mgr-code-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 0.84rem;
+      letter-spacing: 0.06em;
+    }
+    .mgr-student-row {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .mgr-stats-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 0.76rem;
+    }
+    .mgr-stat-pill {
+      background: #f1f5f9;
+      color: #334155;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -2147,17 +2316,35 @@
           <div class="home-srs-sub" id="homeSrsSub">Kho từ cá nhân: 8 từ · 3 bộ thẻ</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn-mini hidden" id="openManagerFromHomeBtn" style="background:#7c3aed; color:#fff; border-color:#7c3aed;">🎓 Quản lý lớp</button>
+          <button type="button" class="btn-mini neutral hidden" id="openJoinClassBtn" title="Nhập hoặc đổi mã lớp học">🏫 Mã lớp học</button>
           <button type="button" class="btn-mini neutral" id="openSyncFromHomeBtn" title="Đồng bộ giữa máy tính và điện thoại">☁️ Đồng bộ</button>
           <button type="button" class="home-cta-btn" id="homeStartStudyBtn">Bắt đầu ôn ngay →</button>
         </div>
       </div>
+
+      <div class="student-banner hidden" id="studentBanner">
+        <div>
+          <div class="student-banner-title" id="studentBannerTitle">🎓 Học viên</div>
+          <div class="student-banner-sub" id="studentBannerSub">Chế độ chỉ học theo bộ từ và bài tập được giáo viên cấp.</div>
+        </div>
+        <button type="button" class="btn-mini neutral" id="switchClassFromBannerBtn">🔑 Đổi mã lớp</button>
+      </div>
+
+      <section class="assignments-card hidden" id="homeAssignmentsCard">
+        <div class="assignments-head">
+          <h3>📋 Bài tập được giao</h3>
+          <span class="assign-badge pending" id="assignmentsSummaryBadge">0 bài</span>
+        </div>
+        <div class="assign-list" id="homeAssignmentsList"></div>
+      </section>
 
       <article class="wotd-card" id="wotdCard">
         <div class="wotd-top-bar">
           <span class="wotd-eyebrow" id="wotdEyebrow">✨ Word of the Day</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn-mini neutral" id="wotdNextBtn">🔄 Đổi từ khác</button>
-            <button type="button" class="btn-mini" id="wotdSaveBtn">⚡ Lưu vào bộ thẻ</button>
+            <button type="button" class="btn-mini manager-only" id="wotdSaveBtn">⚡ Lưu vào bộ thẻ</button>
           </div>
         </div>
 
@@ -2230,7 +2417,7 @@
           <label class="deck-select-label" for="deckSelect">Bộ thẻ:</label>
           <select class="deck-select" id="deckSelect" aria-label="Chọn bộ thẻ từ vựng"></select>
         </div>
-        <div class="deck-action-group">
+        <div class="deck-action-group manager-only">
           <button type="button" class="btn-mini neutral" id="openNewDeckBtn">+ Bộ mới</button>
           <button type="button" class="btn-mini" id="openAddWordBtn">+ Thêm từ</button>
           <button type="button" class="btn-mini neutral" id="openCsvBtn">📥 CSV</button>
@@ -2264,8 +2451,8 @@
         <strong>Bộ thẻ này chưa có từ vựng nào</strong>
         <p style="font-size: 0.86rem;">Bạn có thể nạp ngay file bảng .csv từ Excel/Google Sheets vào bộ thẻ này.</p>
         <div class="empty-actions">
-          <button type="button" class="btn-mini" id="openAddWordFromEmptyBtn">+ Thêm từ mới</button>
-          <button type="button" class="btn-mini neutral" id="openCsvFromEmptyBtn">📥 Nạp file .csv vào bộ này</button>
+          <button type="button" class="btn-mini manager-only" id="openAddWordFromEmptyBtn">+ Thêm từ mới</button>
+          <button type="button" class="btn-mini neutral manager-only" id="openCsvFromEmptyBtn">📥 Nạp file .csv vào bộ này</button>
           <button type="button" class="btn-ghost" id="backToAllDecksBtn">Xem tất cả bộ thẻ</button>
         </div>
       </div>
@@ -2385,8 +2572,8 @@
       <div class="secondary-bar" id="studySecondaryBar">
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button type="button" class="btn-ghost" id="shuffleBtn">🔀 Xáo trộn</button>
-          <button type="button" class="btn-ghost" id="editCurrentCardBtn">✏️ Sửa thẻ</button>
-          <button type="button" class="btn-ghost" id="deleteCurrentCardBtn" style="color: #dc2626; border-color: #fecaca;">🗑️ Xóa thẻ</button>
+          <button type="button" class="btn-ghost manager-only" id="editCurrentCardBtn">✏️ Sửa thẻ</button>
+          <button type="button" class="btn-ghost manager-only" id="deleteCurrentCardBtn" style="color: #dc2626; border-color: #fecaca;">🗑️ Xóa thẻ</button>
           <button type="button" class="btn-ghost" id="resetSrsBtn">↺ Đặt lại lịch SRS</button>
         </div>
 
@@ -2469,10 +2656,10 @@
       <div class="corpus-status">
         <span id="corpusSummaryText">Đang hiện 8 từ (sắp xếp A–Z)</span>
         <div class="corpus-status-actions">
-          <button type="button" class="btn-mini" id="corpusAddWordBtn">+ Thêm từ</button>
-          <button type="button" class="btn-mini neutral" id="corpusCsvBtn">📥 CSV</button>
+          <button type="button" class="btn-mini manager-only" id="corpusAddWordBtn">+ Thêm từ</button>
+          <button type="button" class="btn-mini neutral manager-only" id="corpusCsvBtn">📥 CSV</button>
           <button type="button" class="btn-mini neutral" id="openSyncFromCorpusBtn" title="Đồng bộ Cloud & Sao lưu JSON">☁️ Đồng bộ</button>
-          <button type="button" class="btn-mini danger hidden" id="corpusDeleteDeckBtn" title="Xóa bộ thẻ đang lọc">🗑️ Xóa bộ</button>
+          <button type="button" class="btn-mini danger hidden manager-only" id="corpusDeleteDeckBtn" title="Xóa bộ thẻ đang lọc">🗑️ Xóa bộ</button>
         </div>
       </div>
 
@@ -2735,42 +2922,173 @@
     </div>
   </div>
 
-  <!-- Modal Đồng bộ Online & Sao lưu JSON -->
+  <!-- Modal Tài khoản & Đồng bộ Cloud Firebase -->
   <div class="modal-backdrop hidden" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
-    <div class="modal-box" style="max-width: 520px; max-height: 90vh; overflow-y: auto;">
-      <h2 id="syncModalTitle">☁️ Đồng bộ Online &amp; Sao lưu</h2>
-      <p style="margin-bottom: 10px;">Đồng bộ toàn bộ bộ thẻ, từ vựng và lịch ôn SRS giữa máy tính và iPhone qua GitHub Gist miễn phí, hoặc xuất tệp sao lưu <code>.json</code>.</p>
-      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:12px;">
-        <div style="font-weight:700; font-size:0.86rem; color:#0f172a; margin-bottom:8px;">1. Đồng bộ Online qua GitHub Gist</div>
+    <div class="modal-box" style="max-width: 480px; max-height: 90vh; overflow-y: auto;">
+      <h2 id="syncModalTitle">☁️ Tài khoản &amp; Đồng bộ Cloud</h2>
+      <p style="margin-bottom: 12px;">Đăng nhập cùng một tài khoản trên máy tính và điện thoại để tự động đồng bộ toàn bộ bộ thẻ, từ vựng và lịch ôn SRS theo thời gian thực.</p>
+
+      <div id="fbLoggedOutBox" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:12px;">
         <div class="form-row" style="margin-bottom:8px;">
-          <label for="syncTokenInput">GitHub Token (chỉ cần quyền <code>gist</code>)</label>
-          <input type="password" class="modal-input" id="syncTokenInput" placeholder="ghp_... hoặc github_pat_..." autocomplete="off" />
+          <label for="fbEmailInput">Email</label>
+          <input type="email" class="modal-input" id="fbEmailInput" placeholder="vidu@gmail.com" autocomplete="email" />
         </div>
         <div class="form-row" style="margin-bottom:8px;">
-          <label for="syncGistIdInput">Mã đồng bộ (Gist ID - để trống khi đẩy lần đầu)</label>
-          <input type="text" class="modal-input" id="syncGistIdInput" placeholder="Tự tạo sau lần đầu Đẩy lên Cloud" autocomplete="off" />
+          <label for="fbPasswordInput">Mật khẩu (tối thiểu 6 ký tự)</label>
+          <input type="password" class="modal-input" id="fbPasswordInput" placeholder="Nhập mật khẩu..." autocomplete="current-password" />
         </div>
-        <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; color:#334155; margin-bottom:10px; cursor:pointer;">
-          <input type="checkbox" id="syncAutoPullCheck" />
-          <span>Tự động tải dữ liệu mới từ Cloud mỗi khi mở app</span>
-        </label>
+        <div class="form-row" style="margin-bottom:8px;">
+          <label for="fbNameInput">Họ và tên (khi tạo tài khoản hoặc vào lớp)</label>
+          <input type="text" class="modal-input" id="fbNameInput" placeholder="Ví dụ: Nguyễn Minh Anh" />
+        </div>
+        <div class="form-row" style="margin-bottom:10px;">
+          <label for="fbJoinCodeInput">Mã lớp học (6 ký tự - chỉ nhập nếu là Học viên)</label>
+          <input type="text" class="modal-input" id="fbJoinCodeInput" placeholder="Để trống nếu là Giáo viên / tự học" style="text-transform:uppercase;" maxlength="10" />
+        </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" id="syncPushBtn" style="padding:8px 14px; font-size:0.84rem;">⬆️ Đẩy lên Cloud</button>
-          <button type="button" class="btn" id="syncPullBtn" style="padding:8px 14px; font-size:0.84rem;">⬇️ Tải từ Cloud</button>
+          <button type="button" class="btn btn-primary" id="fbLoginBtn" style="padding:8px 16px; font-size:0.85rem;">Đăng nhập</button>
+          <button type="button" class="btn" id="fbRegisterBtn" style="padding:8px 14px; font-size:0.85rem;">Tạo tài khoản mới</button>
         </div>
-        <div id="syncStatusText" style="margin-top:8px; font-size:0.78rem; color:#475569;">Chưa đồng bộ lần nào trên máy này.</div>
-        <div style="margin-top:6px; font-size:0.74rem; color:#64748b; line-height:1.4;">Cách lấy Token: vào GitHub -&gt; Settings -&gt; Developer settings -&gt; Personal access tokens -&gt; Tokens (classic) -&gt; Generate new token -&gt; tích chọn duy nhất ô <b>gist</b>.</div>
+        <div id="fbAuthErrorText" style="margin-top:8px; font-size:0.78rem; color:#dc2626;" class="hidden"></div>
       </div>
+
+      <div id="fbLoggedInBox" class="hidden" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="font-weight:700; font-size:0.88rem; color:#166534; margin-bottom:4px;">✅ Đang kết nối Cloud</div>
+        <div style="font-size:0.82rem; color:#15803d; margin-bottom:4px;">Tài khoản: <strong id="fbUserEmailLabel"></strong></div>
+        <div style="font-size:0.8rem; color:#1e40af; margin-bottom:6px;">Vai trò: <strong id="fbRoleLabel">Tài khoản cá nhân</strong></div>
+        <div id="fbSyncStatusLabel" style="font-size:0.78rem; color:#166534; margin-bottom:10px;">Đang tự động đồng bộ...</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <button type="button" class="btn btn-primary" id="fbSyncNowBtn" style="padding:8px 14px; font-size:0.84rem;">🔄 Đồng bộ ngay</button>
+          <button type="button" class="btn hidden" id="openManagerFromSyncBtn" style="padding:8px 14px; font-size:0.84rem; background:#7c3aed; color:#fff; border-color:#7c3aed;">🎓 Quản lý lớp</button>
+          <button type="button" class="btn" id="fbLogoutBtn" style="padding:8px 14px; font-size:0.84rem; color:#dc2626; border-color:#fecaca;">Đăng xuất</button>
+        </div>
+        <div id="claimManagerBox" class="hidden" style="margin-top:8px; padding-top:8px; border-top:1px dashed #86efac;">
+          <p style="font-size:0.77rem; color:#334155; margin:0 0 6px 0;">Chưa có tài khoản Manager cho hệ thống này. Nếu bạn là giáo viên, hãy kích hoạt quyền Manager ngay:</p>
+          <button type="button" class="btn" id="claimManagerBtn" style="padding:7px 12px; font-size:0.82rem; background:#fef3c7; border-color:#fcd34d; color:#92400e; font-weight:700;">👑 Kích hoạt quyền Manager</button>
+        </div>
+      </div>
+
       <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:12px;">
-        <div style="font-weight:700; font-size:0.86rem; color:#0f172a; margin-bottom:8px;">2. Chuyển nhanh bằng tệp (.json) không cần tài khoản</div>
+        <div style="font-weight:700; font-size:0.84rem; color:#0f172a; margin-bottom:8px;">Sao lưu &amp; Khôi phục tệp (.json)</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn" id="exportBackupJsonBtn" style="padding:8px 14px; font-size:0.84rem;">💾 Xuất sao lưu (.json)</button>
           <button type="button" class="btn" id="importBackupJsonBtn" style="padding:8px 14px; font-size:0.84rem;">📂 Khôi phục (.json)</button>
           <input type="file" id="importBackupJsonInput" accept=".json,application/json" class="hidden" />
         </div>
       </div>
+
       <div class="modal-actions">
         <button type="button" class="btn" id="closeSyncModalBtn" style="padding: 9px 16px; font-size: 0.86rem;">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal Nhập / Đổi mã lớp học (Học viên) -->
+  <div class="modal-backdrop hidden" id="joinClassModal" role="dialog" aria-modal="true" aria-labelledby="joinClassTitle">
+    <div class="modal-box" style="max-width: 420px;">
+      <h2 id="joinClassTitle">🏫 Tham gia lớp học</h2>
+      <p style="margin-bottom: 12px;">Nhập họ tên và mã lớp 6 ký tự do giáo viên cung cấp để mở khóa bộ từ vựng và bài tập của lớp.</p>
+      <div class="form-row" style="margin-bottom:8px;">
+        <label for="joinStudentNameInput">Họ và tên của bạn</label>
+        <input type="text" class="modal-input" id="joinStudentNameInput" placeholder="Ví dụ: Nguyễn Minh Anh" />
+      </div>
+      <div class="form-row" style="margin-bottom:10px;">
+        <label for="joinClassCodeInput">Mã lớp học (6 ký tự)</label>
+        <input type="text" class="modal-input" id="joinClassCodeInput" placeholder="Ví dụ: IELTS1" style="text-transform:uppercase;" maxlength="10" />
+      </div>
+      <div id="joinClassErrorText" style="margin-bottom:8px; font-size:0.78rem; color:#dc2626;" class="hidden"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="closeJoinClassBtn" style="padding: 9px 14px; font-size: 0.86rem;">Đóng</button>
+        <button type="button" class="btn btn-primary" id="confirmJoinClassBtn" style="padding: 9px 16px; font-size: 0.86rem;">Xác nhận vào lớp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Bảng điều khiển Manager (Giáo viên) -->
+  <div class="modal-backdrop hidden" id="managerModal" role="dialog" aria-modal="true" aria-labelledby="managerModalTitle">
+    <div class="modal-box" style="max-width: 720px; max-height: 92vh; overflow-y: auto;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+        <h2 id="managerModalTitle" style="margin:0;">🎓 Bảng điều khiển Manager</h2>
+        <button type="button" class="btn" id="closeManagerModalTopBtn" style="padding:6px 12px; font-size:0.82rem;">Đóng</button>
+      </div>
+      <p style="margin-bottom: 10px; font-size: 0.82rem; color: var(--muted);">Quản lý lớp học, cấp phép bộ từ, giao bài tập kèm deadline và theo dõi tiến độ học viên theo thời gian thực.</p>
+
+      <div class="mgr-tabs">
+        <button type="button" class="mgr-tab-btn active" data-mgr-tab="classes">🏫 Lớp học &amp; Cấp bộ từ</button>
+        <button type="button" class="mgr-tab-btn" data-mgr-tab="assignments">📝 Giao bài &amp; Deadline</button>
+        <button type="button" class="mgr-tab-btn" data-mgr-tab="students">👥 Theo dõi học viên</button>
+        <button type="button" class="mgr-tab-btn" data-mgr-tab="rules">🔒 Luật bảo mật</button>
+      </div>
+
+      <!-- Tab 1: Lớp học -->
+      <div id="mgrTabClasses">
+        <div class="mgr-card">
+          <div style="font-weight:700; font-size:0.86rem; margin-bottom:8px;">+ Tạo lớp học mới</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" class="modal-input" id="mgrNewClassNameInput" placeholder="Tên lớp (VD: IELTS Foundation K12)" style="flex:1; min-width:200px;" />
+            <button type="button" class="btn btn-primary" id="mgrCreateClassBtn" style="padding:8px 16px; font-size:0.84rem;">Tạo lớp</button>
+          </div>
+        </div>
+        <div id="mgrClassesList"></div>
+      </div>
+
+      <!-- Tab 2: Giao bài tập -->
+      <div id="mgrTabAssignments" class="hidden">
+        <div class="mgr-card">
+          <div style="font-weight:700; font-size:0.86rem; margin-bottom:8px;">+ Giao bài tập mới</div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <label for="mgrAssignClassSelect">Chọn lớp</label>
+            <select class="modal-input" id="mgrAssignClassSelect"></select>
+          </div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <label for="mgrAssignTitleInput">Tên bài tập</label>
+            <input type="text" class="modal-input" id="mgrAssignTitleInput" placeholder="VD: Ôn xong Unit 1 trước thứ Sáu" />
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:10px;">
+            <div class="form-row" style="margin:0;">
+              <label for="mgrAssignDeckSelect">Bộ từ vựng</label>
+              <select class="modal-input" id="mgrAssignDeckSelect"></select>
+            </div>
+            <div class="form-row" style="margin:0;">
+              <label for="mgrAssignModeSelect">Chế độ học</label>
+              <select class="modal-input" id="mgrAssignModeSelect">
+                <option value="srs">🃏 Luyện thẻ SRS</option>
+                <option value="match">🧩 Game: Ghép cặp</option>
+                <option value="cloze">✍️ Game: Điền từ</option>
+                <option value="reflex">⚡ Game: Phản xạ</option>
+                <option value="spelling">🔤 Game: Chính tả</option>
+              </select>
+            </div>
+            <div class="form-row" style="margin:0;">
+              <label for="mgrAssignDeadlineInput">Deadline</label>
+              <input type="date" class="modal-input" id="mgrAssignDeadlineInput" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="mgrCreateAssignBtn" style="padding:8px 16px; font-size:0.84rem;">Giao bài ngay</button>
+        </div>
+        <div id="mgrAssignmentsList"></div>
+      </div>
+
+      <!-- Tab 3: Theo dõi học viên -->
+      <div id="mgrTabStudents" class="hidden">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <select class="modal-input" id="mgrStudentClassFilter" style="max-width:260px;">
+            <option value="ALL">Tất cả các lớp</option>
+          </select>
+          <span id="mgrStudentCountBadge" style="font-size:0.8rem; font-weight:700; color:var(--muted);">0 học viên</span>
+        </div>
+        <div id="mgrStudentsList"></div>
+      </div>
+
+      <!-- Tab 4: Luật bảo mật Firestore -->
+      <div id="mgrTabRules" class="hidden">
+        <div class="mgr-card">
+          <div style="font-weight:700; font-size:0.86rem; margin-bottom:6px;">🔒 Firestore Security Rules (dành cho Production Mode)</div>
+          <p style="font-size:0.78rem; color:var(--muted); margin:0 0 8px 0;">Khi hết hạn Test Mode (30 ngày) hoặc muốn khóa chặt quyền học viên ở cấp máy chủ, hãy vào Firebase Console -> Firestore Database -> Rules và dán đoạn luật dưới đây:</p>
+          <textarea id="mgrRulesTextarea" class="modal-input" rows="12" readonly style="font-family:monospace; font-size:0.75rem; background:#0f172a; color:#e2e8f0;"></textarea>
+          <button type="button" class="btn" id="mgrCopyRulesBtn" style="margin-top:8px; padding:7px 14px; font-size:0.82rem;">📋 Sao chép Rules</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3003,6 +3321,7 @@
       try {
         localStorage.setItem("ielts_vocab_corpus_v1", JSON.stringify(vocabCorpus));
       } catch (e) {}
+      if (typeof markLocalModified === "function") markLocalModified();
     }
 
     let vocabCorpus = loadCorpus();
@@ -3076,6 +3395,7 @@
       try {
         localStorage.setItem("ielts_vocab_srs_v1", JSON.stringify(srsMap));
       } catch (e) {}
+      if (typeof markLocalModified === "function") markLocalModified();
     }
 
     function loadHighScores() {
@@ -3098,6 +3418,7 @@
         try {
           localStorage.setItem("ielts_vocab_highscores_v1", JSON.stringify(highScores));
         } catch (e) {}
+        if (typeof markLocalModified === "function") markLocalModified();
         updateHighScoreBadges();
         return true;
       }
@@ -3231,6 +3552,7 @@
       try {
         localStorage.setItem("ielts_vocab_decks_v1", JSON.stringify(decks));
       } catch (e) {}
+      if (typeof markLocalModified === "function") markLocalModified();
     }
 
     // 5. KẾT NỐI GIAO DIỆN
@@ -3455,12 +3777,17 @@
     const openSyncFromHomeBtn = document.getElementById("openSyncFromHomeBtn");
     const openSyncFromCorpusBtn = document.getElementById("openSyncFromCorpusBtn");
     const syncModal = document.getElementById("syncModal");
-    const syncTokenInput = document.getElementById("syncTokenInput");
-    const syncGistIdInput = document.getElementById("syncGistIdInput");
-    const syncAutoPullCheck = document.getElementById("syncAutoPullCheck");
-    const syncPushBtn = document.getElementById("syncPushBtn");
-    const syncPullBtn = document.getElementById("syncPullBtn");
-    const syncStatusText = document.getElementById("syncStatusText");
+    const fbLoggedOutBox = document.getElementById("fbLoggedOutBox");
+    const fbLoggedInBox = document.getElementById("fbLoggedInBox");
+    const fbEmailInput = document.getElementById("fbEmailInput");
+    const fbPasswordInput = document.getElementById("fbPasswordInput");
+    const fbLoginBtn = document.getElementById("fbLoginBtn");
+    const fbRegisterBtn = document.getElementById("fbRegisterBtn");
+    const fbAuthErrorText = document.getElementById("fbAuthErrorText");
+    const fbUserEmailLabel = document.getElementById("fbUserEmailLabel");
+    const fbSyncStatusLabel = document.getElementById("fbSyncStatusLabel");
+    const fbSyncNowBtn = document.getElementById("fbSyncNowBtn");
+    const fbLogoutBtn = document.getElementById("fbLogoutBtn");
     const exportBackupJsonBtn = document.getElementById("exportBackupJsonBtn");
     const importBackupJsonBtn = document.getElementById("importBackupJsonBtn");
     const importBackupJsonInput = document.getElementById("importBackupJsonInput");
@@ -3836,6 +4163,7 @@
     }
 
     function openCsvModal() {
+      if (typeof isStudentLocked === "function" && isStudentLocked()) { showToast("Chế độ Học viên không được nhập CSV."); return; }
       pendingCsvItems = [];
       csvFileInput.value = "";
       csvFileNameLabel.textContent = "Chọn file .csv từ máy tính hoặc điện thoại";
@@ -4208,14 +4536,14 @@
 
           const editBtn = document.createElement("button");
           editBtn.type = "button";
-          editBtn.className = "icon-btn-sm";
+          editBtn.className = "icon-btn-sm manager-only";
           editBtn.title = "Sửa từ";
           editBtn.textContent = "✏️";
           editBtn.addEventListener("click", () => openWordEditorModal(item.id));
 
           const delBtn = document.createElement("button");
           delBtn.type = "button";
-          delBtn.className = "icon-btn-sm del";
+          delBtn.className = "icon-btn-sm del manager-only";
           delBtn.title = "Xóa từ";
           delBtn.textContent = "🗑️";
           delBtn.addEventListener("click", () => openDeleteWordModal(item.id));
@@ -4261,6 +4589,9 @@
         srsControlsWrapEl.classList.add("hidden");
         studySecondaryBarEl.classList.add("hidden");
         srsDoneStateEl.classList.remove("hidden");
+        if (typeof checkAndCompleteAssignment === "function") {
+          checkAndCompleteAssignment("srs", activeDeck);
+        }
         return;
       }
 
@@ -4476,6 +4807,9 @@
     function showGameSummary(title, subtitle) {
       stopGameTimer();
       const isNewRecord = saveHighScore(activeGameType, gameScore);
+      if (typeof checkAndCompleteAssignment === "function") {
+        checkAndCompleteAssignment(activeGameType, activeDeck);
+      }
       playTone("win");
       const accuracy = gameTotalAttempts > 0 ? Math.round((gameCorrectCount / gameTotalAttempts) * 100) : 100;
 
@@ -5333,6 +5667,7 @@
     }
 
     function openWordEditorPrefilled(prefill) {
+      if (typeof isStudentLocked === "function" && isStudentLocked()) { showToast("Chế độ Học viên không được thêm từ mới."); return; }
       openWordEditorModal(null);
       if (!prefill) return;
       if (prefill.word) editWordInput.value = prefill.word;
@@ -5369,6 +5704,7 @@
     }
 
     function saveCardDirectlyFromDict(cardDraft, targetDeck) {
+      if (typeof isStudentLocked === "function" && isStudentLocked()) { showToast("Chế độ Học viên không được lưu từ mới."); return; }
       const deckName = targetDeck || (decks[0] || "Chung");
       if (!decks.includes(deckName)) {
         decks.push(deckName);
@@ -5669,7 +6005,7 @@
         card.appendChild(banner);
       } else {
         const saveBar = document.createElement("div");
-        saveBar.className = "dict-save-bar";
+        saveBar.className = "dict-save-bar manager-only";
 
         const deckSel = document.createElement("select");
         deckSel.setAttribute("aria-label", "Chọn bộ thẻ để lưu từ này");
@@ -6454,6 +6790,7 @@
     }
 
     function openNewDeckModal() {
+      if (typeof isStudentLocked === "function" && isStudentLocked()) { showToast("Chế độ Học viên không được tạo bộ thẻ mới."); return; }
       newDeckInput.value = "";
       newDeckModal.classList.remove("hidden");
       setTimeout(() => newDeckInput.focus(), 50);
@@ -6503,6 +6840,7 @@
 
     // 12B. THÊM / SỬA / XÓA TỪ VỰNG TRỰC TIẾP TRÊN APP
     function openWordEditorModal(wordId = null) {
+      if (typeof isStudentLocked === "function" && isStudentLocked()) { showToast("Chế độ Học viên chỉ được xem và luyện tập."); return; }
       editingWordId = wordId;
       const existing = wordId ? vocabCorpus.find((w) => w.id === wordId) : null;
 
@@ -6661,6 +6999,7 @@
     }
 
     function openDeleteWordModal(wordId) {
+      if (typeof isStudentLocked === "function" && isStudentLocked()) { showToast("Chế độ Học viên không được xóa từ."); return; }
       const target = vocabCorpus.find((w) => w.id === wordId);
       if (!target) return;
       deletingWordId = wordId;
@@ -6687,6 +7026,7 @@
     }
 
     function openDeleteDeckModal(deckName) {
+      if (typeof isStudentLocked === "function" && isStudentLocked()) { showToast("Chế độ Học viên không được xóa bộ thẻ."); return; }
       const targetDeck = typeof deckName === "string" ? deckName : activeDeck;
       if (!targetDeck || targetDeck === "ALL" || !decks.includes(targetDeck)) return;
       deletingDeckName = targetDeck;
@@ -6923,7 +7263,9 @@
         || !wordEditorModal.classList.contains("hidden")
         || !deleteWordModal.classList.contains("hidden")
         || !deleteDeckModal.classList.contains("hidden")
-        || !syncModal.classList.contains("hidden");
+        || !syncModal.classList.contains("hidden")
+        || !joinClassModal.classList.contains("hidden")
+        || !managerModal.classList.contains("hidden");
       if (modalOpen) {
         if (e.key === "Escape") {
           closeWordEditorModal();
@@ -7006,46 +7348,77 @@
       } catch (e) {}
     }
 
-    // 14B. ĐỒNG BỘ ONLINE (GITHUB GIST) & SAO LƯU JSON
-    const SYNC_CFG_KEY = "ielts_vocab_sync_cfg_v1";
+    // 14B. ĐỒNG BỘ CLOUD FIREBASE (AUTH + FIRESTORE REAL-TIME) & SAO LƯU JSON
+    const LOCAL_UPDATED_AT_KEY = "ielts_vocab_local_updated_at_v1";
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDVYsAeBwOyFuuQN9u00k4BvQiwIew2Wbs",
+      authDomain: "lexi-ielts-5ef1c.firebaseapp.com",
+      projectId: "lexi-ielts-5ef1c",
+      storageBucket: "lexi-ielts-5ef1c.firebasestorage.app",
+      messagingSenderId: "1096385993463",
+      appId: "1:1096385993463:web:b7548bf592a0023ad4d1f2",
+      measurementId: "G-YF8Y73CGC2"
+    };
 
-    function loadSyncConfig() {
-      try {
-        const cfg = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || "{}");
-        return {
-          token: typeof cfg.token === "string" ? cfg.token : "",
-          gistId: typeof cfg.gistId === "string" ? cfg.gistId : "",
-          autoPull: Boolean(cfg.autoPull),
-          lastSyncAt: typeof cfg.lastSyncAt === "string" ? cfg.lastSyncAt : ""
-        };
-      } catch (e) {
-        return { token: "", gistId: "", autoPull: false, lastSyncAt: "" };
-      }
+    let fbAuth = null;
+    let fbDb = null;
+    let fbCurrentUser = null;
+    let fbUnsubscribeSnapshot = null;
+    let cloudPushTimer = null;
+    let isApplyingCloudSync = false;
+    let lastAppliedCloudAt = 0;
+
+    function getLocalUpdatedAt() {
+      return Number(localStorage.getItem(LOCAL_UPDATED_AT_KEY) || "0") || 0;
     }
 
-    function saveSyncConfig(cfg) {
+    function setLocalUpdatedAt(ts) {
       try {
-        localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg));
+        localStorage.setItem(LOCAL_UPDATED_AT_KEY, String(ts));
       } catch (e) {}
     }
 
-    function updateSyncStatusLabel(msg) {
-      if (msg) {
-        syncStatusText.textContent = msg;
+    function markLocalModified() {
+      if (isApplyingCloudSync) return;
+      setLocalUpdatedAt(Date.now());
+      scheduleCloudPush();
+    }
+
+    function updateSyncButtonsLabel() {
+      const label = fbCurrentUser ? "☁️ Đã đồng bộ" : "☁️ Đăng nhập";
+      if (openSyncFromHomeBtn) openSyncFromHomeBtn.textContent = label;
+      if (openSyncFromCorpusBtn) openSyncFromCorpusBtn.textContent = label;
+    }
+
+    function setFbStatus(msg) {
+      if (fbSyncStatusLabel) fbSyncStatusLabel.textContent = msg;
+    }
+
+    function showFbAuthError(msg) {
+      if (!msg) {
+        fbAuthErrorText.classList.add("hidden");
+        fbAuthErrorText.textContent = "";
         return;
       }
-      const cfg = loadSyncConfig();
-      syncStatusText.textContent = cfg.lastSyncAt
-        ? `Đồng bộ gần nhất: ${new Date(cfg.lastSyncAt).toLocaleString("vi-VN")}`
-        : "Chưa đồng bộ lần nào trên máy này.";
+      fbAuthErrorText.textContent = msg;
+      fbAuthErrorText.classList.remove("hidden");
+    }
+
+    function translateFirebaseAuthError(err) {
+      const code = (err && err.code) || "";
+      if (code === "auth/invalid-email") return "Email không đúng định dạng.";
+      if (code === "auth/user-not-found" || code === "auth/wrong-password" || code === "auth/invalid-credential") {
+        return "Sai email hoặc mật khẩu. Nếu lần đầu dùng, bạn hãy bấm 'Tạo tài khoản mới'.";
+      }
+      if (code === "auth/email-already-in-use") return "Email này đã được đăng ký rồi. Hãy bấm 'Đăng nhập'.";
+      if (code === "auth/weak-password") return "Mật khẩu cần tối thiểu 6 ký tự.";
+      if (code === "auth/network-request-failed") return "Không có kết nối mạng. Vui lòng kiểm tra lại.";
+      return (err && err.message) || "Không thể đăng nhập lúc này.";
     }
 
     function openSyncModal() {
-      const cfg = loadSyncConfig();
-      syncTokenInput.value = cfg.token;
-      syncGistIdInput.value = cfg.gistId;
-      syncAutoPullCheck.checked = cfg.autoPull;
-      updateSyncStatusLabel();
+      showFbAuthError("");
+      updateSyncUiForAuthState(fbCurrentUser);
       syncModal.classList.remove("hidden");
     }
 
@@ -7053,20 +7426,23 @@
       syncModal.classList.add("hidden");
     }
 
-    function persistSyncInputsFromUi() {
-      const cfg = loadSyncConfig();
-      cfg.token = syncTokenInput.value.trim();
-      cfg.gistId = syncGistIdInput.value.trim();
-      cfg.autoPull = syncAutoPullCheck.checked;
-      saveSyncConfig(cfg);
-      return cfg;
+    function updateSyncUiForAuthState(user) {
+      updateSyncButtonsLabel();
+      if (user) {
+        fbLoggedOutBox.classList.add("hidden");
+        fbLoggedInBox.classList.remove("hidden");
+        fbUserEmailLabel.textContent = user.email || user.uid;
+      } else {
+        fbLoggedOutBox.classList.remove("hidden");
+        fbLoggedInBox.classList.add("hidden");
+      }
     }
 
     function buildSyncPayload() {
       return {
         app: "LexiIELTS",
         version: 1,
-        updatedAt: new Date().toISOString(),
+        updatedAt: getLocalUpdatedAt() || Date.now(),
         decks,
         vocabCorpus,
         srsMap,
@@ -7074,137 +7450,186 @@
       };
     }
 
-    function applySyncPayload(payload) {
+    function applySyncPayload(payload, remoteTs) {
       if (!payload || !Array.isArray(payload.vocabCorpus)) {
         throw new Error("Dữ liệu sao lưu không hợp lệ.");
       }
-      vocabCorpus = payload.vocabCorpus;
-      if (Array.isArray(payload.decks)) {
-        decks = payload.decks;
-      } else {
-        const s = new Set();
-        vocabCorpus.forEach((w) => { if (w.deck) s.add(w.deck); });
-        decks = Array.from(s);
-      }
-      if (payload.srsMap && typeof payload.srsMap === "object") {
-        srsMap = payload.srsMap;
-      }
-      if (payload.highScores && typeof payload.highScores === "object") {
-        highScores = {
-          match: Number(payload.highScores.match) || 0,
-          cloze: Number(payload.highScores.cloze) || 0,
-          reflex: Number(payload.highScores.reflex) || 0,
-          spelling: Number(payload.highScores.spelling) || 0
-        };
-        try {
-          localStorage.setItem("ielts_vocab_highscores_v1", JSON.stringify(highScores));
-        } catch (e) {}
-        updateHighScoreBadges();
-      }
-      activeDeck = "ALL";
-      expandedEntryId = null;
-      saveDecks();
-      saveCorpus();
-      saveSrsMap();
-      rebuildQueue();
-    }
-
-    async function pushToGitHubGist() {
-      const cfg = persistSyncInputsFromUi();
-      if (!cfg.token) {
-        showToast("Hãy nhập GitHub Token có quyền gist trước nhé.");
-        syncTokenInput.focus();
-        return;
-      }
-      syncPushBtn.disabled = true;
-      updateSyncStatusLabel("Đang đẩy dữ liệu lên Cloud...");
+      isApplyingCloudSync = true;
       try {
-        const payload = buildSyncPayload();
-        const body = {
-          description: "LexiIELTS Personal Vocabulary & SRS Sync",
-          public: false,
-          files: {
-            "lexi-ielts-sync.json": {
-              content: JSON.stringify(payload)
-            }
-          }
-        };
-        const url = cfg.gistId
-          ? `https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`
-          : "https://api.github.com/gists";
-        const method = cfg.gistId ? "PATCH" : "POST";
-        const res = await fetch(url, {
-          method,
-          headers: {
-            "Authorization": `Bearer ${cfg.token}`,
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(body)
-        });
-        if (!res.ok) {
-          throw new Error(`GitHub trả về mã lỗi ${res.status}`);
+        vocabCorpus = payload.vocabCorpus;
+        if (Array.isArray(payload.decks)) {
+          decks = payload.decks;
+        } else {
+          const s = new Set();
+          vocabCorpus.forEach((w) => { if (w.deck) s.add(w.deck); });
+          decks = Array.from(s);
         }
-        const data = await res.json();
-        cfg.gistId = data.id || cfg.gistId;
-        cfg.lastSyncAt = payload.updatedAt;
-        saveSyncConfig(cfg);
-        syncGistIdInput.value = cfg.gistId;
-        updateSyncStatusLabel(`Đã đẩy lên Cloud thành công (${vocabCorpus.length} từ, ${decks.length} bộ).`);
-        showToast("☁️ Đã đẩy toàn bộ dữ liệu lên Cloud!");
-      } catch (err) {
-        updateSyncStatusLabel(`Lỗi đẩy dữ liệu: ${err.message || "Kiểm tra lại Token/Gist ID và mạng."}`);
-        showToast("Không đẩy được lên Cloud. Hãy kiểm tra Token hoặc mạng.");
+        if (payload.srsMap && typeof payload.srsMap === "object") {
+          srsMap = payload.srsMap;
+        }
+        if (payload.highScores && typeof payload.highScores === "object") {
+          highScores = {
+            match: Number(payload.highScores.match) || 0,
+            cloze: Number(payload.highScores.cloze) || 0,
+            reflex: Number(payload.highScores.reflex) || 0,
+            spelling: Number(payload.highScores.spelling) || 0
+          };
+          try {
+            localStorage.setItem("ielts_vocab_highscores_v1", JSON.stringify(highScores));
+          } catch (e) {}
+          updateHighScoreBadges();
+        }
+        activeDeck = "ALL";
+        expandedEntryId = null;
+        saveDecks();
+        saveCorpus();
+        saveSrsMap();
+        const tsNum = typeof remoteTs === "number" ? remoteTs : Date.now();
+        setLocalUpdatedAt(tsNum);
+        lastAppliedCloudAt = tsNum;
+        rebuildQueue();
       } finally {
-        syncPushBtn.disabled = false;
+        isApplyingCloudSync = false;
       }
     }
 
-    async function pullFromGitHubGist(silent = false) {
-      const cfg = silent ? loadSyncConfig() : persistSyncInputsFromUi();
-      if (!cfg.token || !cfg.gistId) {
-        if (!silent) showToast("Cần nhập đủ GitHub Token và Mã đồng bộ (Gist ID).");
-        return;
-      }
-      if (!silent) {
-        syncPullBtn.disabled = true;
-        updateSyncStatusLabel("Đang tải dữ liệu từ Cloud...");
-      }
+    async function pushToCloudNow(silent = true) {
+      if (!fbDb || !fbCurrentUser) return;
+      const nowTs = getLocalUpdatedAt() || Date.now();
+      setLocalUpdatedAt(nowTs);
+      setFbStatus("Đang lưu lên Cloud...");
       try {
-        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
-          headers: {
-            "Authorization": `Bearer ${cfg.token}`,
-            "Accept": "application/vnd.github+json"
+        await fbDb.collection("users").doc(fbCurrentUser.uid).set({
+          email: fbCurrentUser.email || "",
+          decks,
+          vocabCorpus,
+          srsMap,
+          highScores,
+          updatedAt: nowTs
+        }, { merge: true });
+        lastAppliedCloudAt = nowTs;
+        if (typeof publishManagerCurriculumIfOwner === "function") {
+          await publishManagerCurriculumIfOwner(nowTs);
+        }
+        if (typeof syncStudentProgressToCloud === "function") {
+          await syncStudentProgressToCloud();
+        }
+        setFbStatus(`Đã đồng bộ lúc ${new Date().toLocaleTimeString("vi-VN")} (${vocabCorpus.length} từ, ${decks.length} bộ).`);
+        if (!silent) showToast(`☁️ Đã đồng bộ ${vocabCorpus.length} từ lên Cloud!`);
+      } catch (err) {
+        setFbStatus(`Chưa lưu được lên Cloud: ${err.message || "Kiểm tra kết nối mạng."}`);
+        if (!silent) showToast("Không thể đồng bộ lên Cloud. Kiểm tra kết nối mạng hoặc Firestore Rules.");
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!fbDb || !fbCurrentUser || isApplyingCloudSync) return;
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => {
+        pushToCloudNow(true);
+      }, 1400);
+    }
+
+    async function syncUserOnSignIn(user) {
+      if (!fbDb || !user) return;
+      if (fbUnsubscribeSnapshot) {
+        fbUnsubscribeSnapshot();
+        fbUnsubscribeSnapshot = null;
+      }
+      const docRef = fbDb.collection("users").doc(user.uid);
+      setFbStatus("Đang kiểm tra dữ liệu Cloud...");
+      try {
+        const snap = await docRef.get();
+        const localTs = getLocalUpdatedAt();
+        if (!snap.exists) {
+          await pushToCloudNow(true);
+          showToast(`☁️ Đã sao lưu ${vocabCorpus.length} từ hiện có lên tài khoản Cloud!`);
+        } else {
+          const data = snap.data() || {};
+          const cloudTs = Number(data.updatedAt) || 0;
+          const hasCloudWords = Array.isArray(data.vocabCorpus);
+          if (hasCloudWords && (cloudTs > localTs || (localTs === 0 && data.vocabCorpus.length >= vocabCorpus.length))) {
+            applySyncPayload(data, cloudTs);
+            setFbStatus(`Đã tải dữ liệu mới nhất (${vocabCorpus.length} từ, ${decks.length} bộ).`);
+            showToast(`☁️ Đã đồng bộ ${vocabCorpus.length} từ từ Cloud!`);
+          } else if (localTs > cloudTs) {
+            await pushToCloudNow(true);
+          } else {
+            setFbStatus(`Đã đồng bộ (${vocabCorpus.length} từ, ${decks.length} bộ).`);
+          }
+        }
+
+        fbUnsubscribeSnapshot = docRef.onSnapshot((liveSnap) => {
+          if (!liveSnap.exists || liveSnap.metadata.hasPendingWrites) return;
+          const liveData = liveSnap.data() || {};
+          const remoteTs = Number(liveData.updatedAt) || 0;
+          if (remoteTs > lastAppliedCloudAt && remoteTs > getLocalUpdatedAt()) {
+            applySyncPayload(liveData, remoteTs);
+            setFbStatus(`Cập nhật tự động lúc ${new Date().toLocaleTimeString("vi-VN")} (${vocabCorpus.length} từ).`);
           }
         });
-        if (!res.ok) {
-          throw new Error(`GitHub trả về mã lỗi ${res.status}`);
-        }
-        const data = await res.json();
-        const fileObj = data && data.files && data.files["lexi-ielts-sync.json"];
-        if (!fileObj || !fileObj.content) {
-          throw new Error("Không tìm thấy tệp dữ liệu trong Gist này.");
-        }
-        const payload = JSON.parse(fileObj.content);
-        if (silent && cfg.lastSyncAt && payload.updatedAt && payload.updatedAt <= cfg.lastSyncAt) {
+      } catch (err) {
+        setFbStatus(`Lỗi kết nối Cloud: ${err.message || "Vui lòng kiểm tra Firestore."}`);
+      }
+    }
+
+    function initFirebaseSync() {
+      try {
+        if (typeof firebase === "undefined") {
+          setFbStatus("Đang chạy chế độ Offline (chưa tải được thư viện Firebase).");
           return;
         }
-        applySyncPayload(payload);
-        cfg.lastSyncAt = payload.updatedAt || new Date().toISOString();
-        saveSyncConfig(cfg);
-        if (!silent) {
-          updateSyncStatusLabel(`Đã tải về thành công (${vocabCorpus.length} từ, ${decks.length} bộ).`);
-          showToast(`⬇️ Đã đồng bộ ${vocabCorpus.length} từ từ Cloud về máy!`);
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+        fbAuth.onAuthStateChanged((user) => {
+          fbCurrentUser = user;
+          updateSyncUiForAuthState(user);
+          if (user) {
+            syncUserOnSignIn(user).then(() => {
+              if (typeof initClassroomForUser === "function") initClassroomForUser(user);
+            });
+          } else {
+            if (fbUnsubscribeSnapshot) {
+              fbUnsubscribeSnapshot();
+              fbUnsubscribeSnapshot = null;
+            }
+            if (typeof resetClassroomOnSignOut === "function") resetClassroomOnSignOut();
+          }
+        });
+      } catch (e) {}
+    }
+
+    async function handleFirebaseLogin(isRegister) {
+      if (!fbAuth) {
+        showFbAuthError("Chưa kết nối được Firebase. Hãy kiểm tra mạng và tải lại trang.");
+        return;
+      }
+      const email = fbEmailInput.value.trim();
+      const password = fbPasswordInput.value;
+      if (!email || !password) {
+        showFbAuthError("Vui lòng nhập đầy đủ Email và Mật khẩu.");
+        return;
+      }
+      showFbAuthError("");
+      fbLoginBtn.disabled = true;
+      fbRegisterBtn.disabled = true;
+      try {
+        if (isRegister) {
+          await fbAuth.createUserWithEmailAndPassword(email, password);
+          showToast("🎉 Đã tạo tài khoản và kết nối Cloud!");
         } else {
-          showToast(`☁️ Đã tự động cập nhật ${vocabCorpus.length} từ mới từ Cloud.`);
+          await fbAuth.signInWithEmailAndPassword(email, password);
+          showToast("☁️ Đăng nhập thành công! Đang đồng bộ...");
         }
+        fbPasswordInput.value = "";
       } catch (err) {
-        if (!silent) {
-          updateSyncStatusLabel(`Lỗi tải dữ liệu: ${err.message || "Kiểm tra lại Token/Gist ID."}`);
-          showToast("Không tải được từ Cloud. Hãy kiểm tra lại mã Gist ID.");
-        }
+        showFbAuthError(translateFirebaseAuthError(err));
       } finally {
-        if (!silent) syncPullBtn.disabled = false;
+        fbLoginBtn.disabled = false;
+        fbRegisterBtn.disabled = false;
       }
     }
 
@@ -7214,9 +7639,17 @@
     syncModal.addEventListener("click", (e) => {
       if (e.target === syncModal) closeSyncModal();
     });
-    syncAutoPullCheck.addEventListener("change", persistSyncInputsFromUi);
-    syncPushBtn.addEventListener("click", pushToGitHubGist);
-    syncPullBtn.addEventListener("click", () => pullFromGitHubGist(false));
+    fbLoginBtn.addEventListener("click", () => handleFirebaseLogin(false));
+    fbRegisterBtn.addEventListener("click", () => handleFirebaseLogin(true));
+    fbPasswordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleFirebaseLogin(false);
+    });
+    fbSyncNowBtn.addEventListener("click", () => pushToCloudNow(false));
+    fbLogoutBtn.addEventListener("click", async () => {
+      if (!fbAuth) return;
+      await fbAuth.signOut();
+      showToast("Đã đăng xuất tài khoản Cloud.");
+    });
 
     exportBackupJsonBtn.addEventListener("click", () => {
       const payload = buildSyncPayload();
@@ -7239,8 +7672,8 @@
       try {
         const rawText = await file.text();
         const payload = JSON.parse(rawText);
-        applySyncPayload(payload);
-        updateSyncStatusLabel(`Đã khôi phục từ tệp (${vocabCorpus.length} từ, ${decks.length} bộ).`);
+        applySyncPayload(payload, Date.now());
+        if (fbCurrentUser) await pushToCloudNow(true);
         showToast(`📂 Đã khôi phục ${vocabCorpus.length} từ vựng và lịch ôn SRS!`);
       } catch (err) {
         showToast("Tệp sao lưu .json không đúng định dạng LexiIELTS.");
@@ -7249,10 +7682,866 @@
       }
     });
 
-    const initSyncCfg = loadSyncConfig();
-    if (initSyncCfg.autoPull && initSyncCfg.token && initSyncCfg.gistId) {
-      pullFromGitHubGist(true);
+
+    // =========================================================================
+    // HỆ THỐNG LỚP HỌC: TÀI KHOẢN MANAGER (GIÁO VIÊN) & HỌC VIÊN (STUDENT)
+    // =========================================================================
+    const openManagerFromHomeBtn = document.getElementById("openManagerFromHomeBtn");
+    const openManagerFromSyncBtn = document.getElementById("openManagerFromSyncBtn");
+    const openJoinClassBtn = document.getElementById("openJoinClassBtn");
+    const switchClassFromBannerBtn = document.getElementById("switchClassFromBannerBtn");
+    const studentBanner = document.getElementById("studentBanner");
+    const studentBannerTitle = document.getElementById("studentBannerTitle");
+    const studentBannerSub = document.getElementById("studentBannerSub");
+    const homeAssignmentsCard = document.getElementById("homeAssignmentsCard");
+    const homeAssignmentsList = document.getElementById("homeAssignmentsList");
+    const assignmentsSummaryBadge = document.getElementById("assignmentsSummaryBadge");
+
+    const fbNameInput = document.getElementById("fbNameInput");
+    const fbJoinCodeInput = document.getElementById("fbJoinCodeInput");
+    const fbRoleLabel = document.getElementById("fbRoleLabel");
+    const claimManagerBox = document.getElementById("claimManagerBox");
+    const claimManagerBtn = document.getElementById("claimManagerBtn");
+
+    const joinClassModal = document.getElementById("joinClassModal");
+    const joinStudentNameInput = document.getElementById("joinStudentNameInput");
+    const joinClassCodeInput = document.getElementById("joinClassCodeInput");
+    const joinClassErrorText = document.getElementById("joinClassErrorText");
+    const closeJoinClassBtn = document.getElementById("closeJoinClassBtn");
+    const confirmJoinClassBtn = document.getElementById("confirmJoinClassBtn");
+
+    const managerModal = document.getElementById("managerModal");
+    const closeManagerModalTopBtn = document.getElementById("closeManagerModalTopBtn");
+    const mgrTabBtns = Array.from(document.querySelectorAll(".mgr-tab-btn"));
+    const mgrTabClasses = document.getElementById("mgrTabClasses");
+    const mgrTabAssignments = document.getElementById("mgrTabAssignments");
+    const mgrTabStudents = document.getElementById("mgrTabStudents");
+    const mgrTabRules = document.getElementById("mgrTabRules");
+    const mgrNewClassNameInput = document.getElementById("mgrNewClassNameInput");
+    const mgrCreateClassBtn = document.getElementById("mgrCreateClassBtn");
+    const mgrClassesList = document.getElementById("mgrClassesList");
+    const mgrAssignClassSelect = document.getElementById("mgrAssignClassSelect");
+    const mgrAssignTitleInput = document.getElementById("mgrAssignTitleInput");
+    const mgrAssignDeckSelect = document.getElementById("mgrAssignDeckSelect");
+    const mgrAssignModeSelect = document.getElementById("mgrAssignModeSelect");
+    const mgrAssignDeadlineInput = document.getElementById("mgrAssignDeadlineInput");
+    const mgrCreateAssignBtn = document.getElementById("mgrCreateAssignBtn");
+    const mgrAssignmentsList = document.getElementById("mgrAssignmentsList");
+    const mgrStudentClassFilter = document.getElementById("mgrStudentClassFilter");
+    const mgrStudentCountBadge = document.getElementById("mgrStudentCountBadge");
+    const mgrStudentsList = document.getElementById("mgrStudentsList");
+    const mgrRulesTextarea = document.getElementById("mgrRulesTextarea");
+    const mgrCopyRulesBtn = document.getElementById("mgrCopyRulesBtn");
+
+    let userRole = "personal"; // "personal" | "manager" | "student"
+    let managerConfig = null;
+    let studentProfile = null;
+    let currentClassDoc = null;
+    let managerCurriculumCache = null;
+    let studentAssignments = [];
+    let classroomUnsubscribers = [];
+    let mgrUnsubscribers = [];
+    let mgrClasses = [];
+    let mgrAssignments = [];
+    let mgrStudents = [];
+
+    const MODE_LABELS = {
+      srs: "🃏 Luyện thẻ SRS",
+      match: "🧩 Ghép cặp",
+      cloze: "✍️ Điền từ",
+      reflex: "⚡ Phản xạ",
+      spelling: "🔤 Chính tả"
+    };
+
+    function isStudentLocked() {
+      return userRole === "student";
     }
+
+    function clearClassroomListeners() {
+      classroomUnsubscribers.forEach((fn) => { try { fn(); } catch (e) {} });
+      classroomUnsubscribers = [];
+    }
+
+    function clearManagerListeners() {
+      mgrUnsubscribers.forEach((fn) => { try { fn(); } catch (e) {} });
+      mgrUnsubscribers = [];
+    }
+
+    function resetClassroomOnSignOut() {
+      clearClassroomListeners();
+      clearManagerListeners();
+      userRole = "personal";
+      managerConfig = null;
+      studentProfile = null;
+      currentClassDoc = null;
+      managerCurriculumCache = null;
+      studentAssignments = [];
+      applyRoleUi();
+    }
+
+    function generateJoinCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function getCompletedStatsSnapshot() {
+      const now = Date.now();
+      let masteredWords = 0;
+      let dueWords = 0;
+      vocabCorpus.forEach((w) => {
+        const s = getSrsState(w.id);
+        if (s.state === "review" && s.interval >= 7) masteredWords++;
+        if (isCardDue(w.id, now)) dueWords++;
+      });
+      return {
+        totalWords: vocabCorpus.length,
+        masteredWords,
+        dueWords
+      };
+    }
+
+    function applyRoleUi() {
+      document.body.classList.toggle("role-student", userRole === "student");
+      openManagerFromHomeBtn.classList.toggle("hidden", userRole !== "manager");
+      openManagerFromSyncBtn.classList.toggle("hidden", userRole !== "manager");
+      openJoinClassBtn.classList.toggle("hidden", !fbCurrentUser || userRole === "manager");
+      studentBanner.classList.toggle("hidden", userRole !== "student");
+      homeAssignmentsCard.classList.toggle("hidden", userRole !== "student");
+
+      if (userRole === "manager") {
+        fbRoleLabel.textContent = "👑 Manager (Giáo viên)";
+        claimManagerBox.classList.add("hidden");
+      } else if (userRole === "student") {
+        const cName = currentClassDoc ? currentClassDoc.name : (studentProfile?.className || "Lớp học");
+        const cCode = currentClassDoc ? currentClassDoc.joinCode : (studentProfile?.joinCode || "");
+        fbRoleLabel.textContent = `🎓 Học viên (${cName})`;
+        studentBannerTitle.textContent = `🎓 ${studentProfile?.displayName || fbCurrentUser?.email || "Học viên"} - Lớp: ${cName}`;
+        studentBannerSub.textContent = `Mã lớp: ${cCode || "---"} · Chế độ chỉ học theo bộ từ & bài tập giáo viên cấp.`;
+        claimManagerBox.classList.add("hidden");
+        renderStudentAssignments();
+      } else {
+        fbRoleLabel.textContent = "Tài khoản cá nhân";
+        const canClaim = Boolean(fbCurrentUser && (!managerConfig || !managerConfig.managerUid));
+        claimManagerBox.classList.toggle("hidden", !canClaim);
+      }
+    }
+
+    function applyStudentCurriculumFilter() {
+      if (userRole !== "student" || !managerCurriculumCache) return;
+      const allDecks = Array.isArray(managerCurriculumCache.decks) ? managerCurriculumCache.decks : [];
+      const allWords = Array.isArray(managerCurriculumCache.vocabCorpus) ? managerCurriculumCache.vocabCorpus : [];
+      const allowed = currentClassDoc && Array.isArray(currentClassDoc.allowedDecks) && currentClassDoc.allowedDecks.length > 0
+        ? currentClassDoc.allowedDecks
+        : allDecks;
+
+      const filteredDecks = allDecks.filter((d) => allowed.includes(d));
+      const filteredWords = allWords.filter((w) => allowed.includes(w.deck));
+
+      isApplyingCloudSync = true;
+      try {
+        decks = filteredDecks;
+        vocabCorpus = filteredWords;
+        if (activeDeck !== "ALL" && !decks.includes(activeDeck)) {
+          activeDeck = "ALL";
+        }
+        saveDecks();
+        saveCorpus();
+        rebuildQueue();
+      } finally {
+        isApplyingCloudSync = false;
+      }
+      syncStudentProgressToCloud();
+    }
+
+    async function publishManagerCurriculumIfOwner(ts = Date.now()) {
+      if (!fbDb || !fbCurrentUser || userRole !== "manager") return;
+      try {
+        await fbDb.collection("manager_curriculum").doc("main").set({
+          managerUid: fbCurrentUser.uid,
+          decks,
+          vocabCorpus,
+          updatedAt: ts
+        }, { merge: true });
+      } catch (e) {}
+    }
+
+    async function syncStudentProgressToCloud() {
+      if (!fbDb || !fbCurrentUser || userRole !== "student" || !studentProfile) return;
+      try {
+        const stats = getCompletedStatsSnapshot();
+        const nowTs = Date.now();
+        await fbDb.collection("students").doc(fbCurrentUser.uid).set({
+          uid: fbCurrentUser.uid,
+          email: fbCurrentUser.email || "",
+          displayName: studentProfile.displayName || fbCurrentUser.email || "Học viên",
+          classId: studentProfile.classId || "",
+          className: currentClassDoc?.name || studentProfile.className || "",
+          joinCode: currentClassDoc?.joinCode || studentProfile.joinCode || "",
+          lastActiveAt: nowTs,
+          stats,
+          highScores,
+          completedAssignments: studentProfile.completedAssignments || {},
+          updatedAt: nowTs
+        }, { merge: true });
+      } catch (e) {}
+    }
+
+    async function checkAndCompleteAssignment(mode, deckName) {
+      if (userRole !== "student" || !fbDb || !fbCurrentUser || !studentProfile) return;
+      const completed = studentProfile.completedAssignments || {};
+      let newlyDone = [];
+      studentAssignments.forEach((a) => {
+        if (completed[a.id]) return;
+        const modeOk = a.mode === mode;
+        const deckOk = a.deckName === "ALL" || a.deckName === deckName || (deckName === "ALL" && decks.length === 1 && a.deckName === decks[0]);
+        if (modeOk && deckOk) {
+          completed[a.id] = Date.now();
+          newlyDone.push(a.title);
+        }
+      });
+      if (newlyDone.length > 0) {
+        studentProfile.completedAssignments = completed;
+        renderStudentAssignments();
+        await syncStudentProgressToCloud();
+        showToast(`✅ Đã hoàn thành bài tập: ${newlyDone[0]}`);
+      } else {
+        await syncStudentProgressToCloud();
+      }
+    }
+
+    function renderStudentAssignments() {
+      if (!homeAssignmentsList) return;
+      homeAssignmentsList.innerHTML = "";
+      const completed = studentProfile?.completedAssignments || {};
+      const todayStr = new Date().toISOString().slice(0, 10);
+      let pendingCount = 0;
+
+      if (studentAssignments.length === 0) {
+        assignmentsSummaryBadge.textContent = "0 bài";
+        assignmentsSummaryBadge.className = "assign-badge pending";
+        homeAssignmentsList.innerHTML = '<div style="font-size:0.84rem; color:var(--muted);">Giáo viên chưa giao bài tập nào cho lớp này.</div>';
+        return;
+      }
+
+      const sorted = [...studentAssignments].sort((a, b) => (a.deadline || "9999").localeCompare(b.deadline || "9999"));
+      sorted.forEach((a) => {
+        const isDone = Boolean(completed[a.id]);
+        const isOverdue = !isDone && a.deadline && a.deadline < todayStr;
+        if (!isDone) pendingCount++;
+
+        const row = document.createElement("div");
+        row.className = `assign-item ${isDone ? "done" : (isOverdue ? "overdue" : "")}`;
+
+        const left = document.createElement("div");
+        const title = document.createElement("div");
+        title.style.fontWeight = "700";
+        title.style.fontSize = "0.88rem";
+        title.textContent = a.title;
+
+        const meta = document.createElement("div");
+        meta.className = "assign-meta";
+        const modeText = MODE_LABELS[a.mode] || a.mode;
+        const dlText = a.deadline ? `Hạn: ${a.deadline.split("-").reverse().join("/")}` : "Không giới hạn hạn";
+        meta.textContent = `Bộ: ${a.deckName} · ${modeText} · ${dlText}`;
+
+        left.appendChild(title);
+        left.appendChild(meta);
+
+        const right = document.createElement("div");
+        right.style.display = "flex";
+        right.style.alignItems = "center";
+        right.style.gap = "8px";
+
+        const badge = document.createElement("span");
+        badge.className = `assign-badge ${isDone ? "done" : (isOverdue ? "overdue" : "pending")}`;
+        badge.textContent = isDone ? "✅ Đã xong" : (isOverdue ? "⚠️ Quá hạn" : "⏳ Cần làm");
+        right.appendChild(badge);
+
+        const goBtn = document.createElement("button");
+        goBtn.type = "button";
+        goBtn.className = isDone ? "btn-mini neutral" : "btn-mini";
+        goBtn.textContent = isDone ? "Ôn lại" : "Làm ngay →";
+        goBtn.addEventListener("click", () => {
+          if (a.deckName && a.deckName !== "ALL" && decks.includes(a.deckName)) {
+            selectDeck(a.deckName);
+          } else {
+            selectDeck("ALL");
+          }
+          if (a.mode === "srs") {
+            setMode("study");
+          } else {
+            setMode("games");
+            startGame(a.mode);
+          }
+        });
+        right.appendChild(goBtn);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        homeAssignmentsList.appendChild(row);
+      });
+
+      assignmentsSummaryBadge.textContent = pendingCount > 0 ? `${pendingCount} bài chưa xong` : "Hoàn thành hết!";
+      assignmentsSummaryBadge.className = `assign-badge ${pendingCount > 0 ? "pending" : "done"}`;
+    }
+
+    function subscribeStudentClassStreams(classId) {
+      clearClassroomListeners();
+      if (!fbDb || !classId) return;
+
+      const u1 = fbDb.collection("classes").doc(classId).onSnapshot((docSnap) => {
+        if (docSnap.exists) {
+          currentClassDoc = { id: docSnap.id, ...docSnap.data() };
+          applyRoleUi();
+          applyStudentCurriculumFilter();
+        }
+      });
+
+      const u2 = fbDb.collection("manager_curriculum").doc("main").onSnapshot((currSnap) => {
+        if (currSnap.exists) {
+          managerCurriculumCache = currSnap.data();
+          applyStudentCurriculumFilter();
+        }
+      });
+
+      const u3 = fbDb.collection("assignments").where("classId", "==", classId).onSnapshot((snap) => {
+        studentAssignments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderStudentAssignments();
+      });
+
+      classroomUnsubscribers.push(u1, u2, u3);
+    }
+
+    async function joinClassByCode(codeRaw, nameRaw) {
+      if (!fbDb || !fbCurrentUser) return { ok: false, error: "Vui lòng đăng nhập trước." };
+      const code = String(codeRaw || "").trim().toUpperCase();
+      if (!code) return { ok: false, error: "Vui lòng nhập mã lớp học." };
+
+      const qSnap = await fbDb.collection("classes").where("joinCode", "==", code).limit(1).get();
+      if (qSnap.empty) {
+        return { ok: false, error: "Không tìm thấy lớp học với mã này. Hãy kiểm tra lại với giáo viên." };
+      }
+
+      const classDoc = qSnap.docs[0];
+      const classData = classDoc.data() || {};
+      const displayName = String(nameRaw || "").trim() || studentProfile?.displayName || fbCurrentUser.email || "Học viên";
+      const nowTs = Date.now();
+      const existingCompleted = studentProfile?.completedAssignments || {};
+
+      await fbDb.collection("students").doc(fbCurrentUser.uid).set({
+        uid: fbCurrentUser.uid,
+        email: fbCurrentUser.email || "",
+        displayName,
+        classId: classDoc.id,
+        className: classData.name || "",
+        joinCode: code,
+        lastActiveAt: nowTs,
+        stats: getCompletedStatsSnapshot(),
+        highScores,
+        completedAssignments: existingCompleted,
+        updatedAt: nowTs
+      }, { merge: true });
+
+      userRole = "student";
+      currentClassDoc = { id: classDoc.id, ...classData };
+      studentProfile = {
+        uid: fbCurrentUser.uid,
+        email: fbCurrentUser.email || "",
+        displayName,
+        classId: classDoc.id,
+        className: classData.name || "",
+        joinCode: code,
+        completedAssignments: existingCompleted
+      };
+      applyRoleUi();
+      subscribeStudentClassStreams(classDoc.id);
+      return { ok: true, className: classData.name || code };
+    }
+
+    async function initClassroomForUser(user) {
+      if (!fbDb || !user) return;
+      clearClassroomListeners();
+
+      try {
+        const cfgSnap = await fbDb.collection("config").doc("manager").get();
+        managerConfig = cfgSnap.exists ? cfgSnap.data() : null;
+      } catch (e) {
+        managerConfig = null;
+      }
+
+      if (managerConfig && managerConfig.managerUid === user.uid) {
+        userRole = "manager";
+        applyRoleUi();
+        await publishManagerCurriculumIfOwner(getLocalUpdatedAt() || Date.now());
+        return;
+      }
+
+      const pendingJoinCode = (fbJoinCodeInput?.value || "").trim().toUpperCase();
+      const pendingName = (fbNameInput?.value || "").trim();
+
+      if (pendingJoinCode) {
+        const res = await joinClassByCode(pendingJoinCode, pendingName);
+        if (res.ok) {
+          fbJoinCodeInput.value = "";
+          showToast(`🎓 Đã tham gia lớp "${res.className}"!`);
+          return;
+        }
+      }
+
+      try {
+        const stuSnap = await fbDb.collection("students").doc(user.uid).get();
+        if (stuSnap.exists && stuSnap.data().classId) {
+          studentProfile = stuSnap.data();
+          userRole = "student";
+          applyRoleUi();
+          subscribeStudentClassStreams(studentProfile.classId);
+          return;
+        }
+      } catch (e) {}
+
+      userRole = "personal";
+      applyRoleUi();
+    }
+
+    async function claimManagerRole() {
+      if (!fbDb || !fbCurrentUser) return;
+      try {
+        const cfgRef = fbDb.collection("config").doc("manager");
+        const snap = await cfgRef.get();
+        if (snap.exists && snap.data().managerUid && snap.data().managerUid !== fbCurrentUser.uid) {
+          showToast("Hệ thống đã có tài khoản Manager khác.");
+          managerConfig = snap.data();
+          applyRoleUi();
+          return;
+        }
+        await cfgRef.set({
+          managerUid: fbCurrentUser.uid,
+          managerEmail: fbCurrentUser.email || "",
+          updatedAt: Date.now()
+        });
+        managerConfig = { managerUid: fbCurrentUser.uid, managerEmail: fbCurrentUser.email || "" };
+        userRole = "manager";
+        applyRoleUi();
+        await publishManagerCurriculumIfOwner(Date.now());
+        showToast("👑 Đã kích hoạt quyền Manager! Bạn có thể quản lý lớp ngay.");
+      } catch (err) {
+        showToast(`Lỗi kích hoạt Manager: ${err.message || "Kiểm tra Firestore Rules."}`);
+      }
+    }
+
+    // --- Giao diện Manager Dashboard ---
+    function openManagerModal() {
+      if (userRole !== "manager") return;
+      managerModal.classList.remove("hidden");
+      populateRulesTextarea();
+      subscribeManagerStreams();
+      renderManagerModal();
+    }
+
+    function closeManagerModal() {
+      managerModal.classList.add("hidden");
+      clearManagerListeners();
+    }
+
+    function subscribeManagerStreams() {
+      clearManagerListeners();
+      if (!fbDb || !fbCurrentUser) return;
+
+      const u1 = fbDb.collection("classes").onSnapshot((snap) => {
+        mgrClasses = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderManagerModal();
+      });
+      const u2 = fbDb.collection("assignments").onSnapshot((snap) => {
+        mgrAssignments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderManagerModal();
+      });
+      const u3 = fbDb.collection("students").onSnapshot((snap) => {
+        mgrStudents = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderManagerModal();
+      });
+      mgrUnsubscribers.push(u1, u2, u3);
+    }
+
+    function renderManagerModal() {
+      renderMgrClassesList();
+      renderMgrAssignmentSelectorsAndList();
+      renderMgrStudentsList();
+    }
+
+    function renderMgrClassesList() {
+      mgrClassesList.innerHTML = "";
+      if (mgrClasses.length === 0) {
+        mgrClassesList.innerHTML = '<div style="font-size:0.84rem; color:var(--muted);">Chưa có lớp học nào. Hãy tạo lớp đầu tiên ở trên!</div>';
+        return;
+      }
+
+      mgrClasses.forEach((cls) => {
+        const card = document.createElement("div");
+        card.className = "mgr-card";
+
+        const head = document.createElement("div");
+        head.style.display = "flex";
+        head.style.justifyContent = "space-between";
+        head.style.alignItems = "center";
+        head.style.gap = "8px";
+        head.style.flexWrap = "wrap";
+
+        const titleWrap = document.createElement("div");
+        titleWrap.innerHTML = `<strong>${cls.name}</strong> · Mã lớp: <span class="mgr-code-pill">${cls.joinCode}</span>`;
+
+        const btnRow = document.createElement("div");
+        btnRow.style.display = "flex";
+        btnRow.style.gap = "6px";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn-mini neutral";
+        copyBtn.textContent = "📋 Chép mã";
+        copyBtn.addEventListener("click", () => {
+          navigator.clipboard?.writeText(cls.joinCode).then(() => showToast(`Đã chép mã lớp ${cls.joinCode}`));
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-mini danger";
+        delBtn.textContent = "🗑️ Xóa lớp";
+        delBtn.addEventListener("click", async () => {
+          await fbDb.collection("classes").doc(cls.id).delete();
+          showToast(`Đã xóa lớp "${cls.name}"`);
+        });
+
+        btnRow.appendChild(copyBtn);
+        btnRow.appendChild(delBtn);
+        head.appendChild(titleWrap);
+        head.appendChild(btnRow);
+        card.appendChild(head);
+
+        const deckTitle = document.createElement("div");
+        deckTitle.style.fontSize = "0.78rem";
+        deckTitle.style.color = "var(--muted)";
+        deckTitle.style.marginTop = "8px";
+        deckTitle.textContent = "Bộ từ được cấp cho lớp này (bỏ chọn hết = cấp tất cả bộ hiện có):";
+        card.appendChild(deckTitle);
+
+        const checksWrap = document.createElement("div");
+        checksWrap.className = "mgr-deck-checks";
+        const allowed = Array.isArray(cls.allowedDecks) ? cls.allowedDecks : [];
+        const checkboxes = [];
+
+        decks.forEach((d) => {
+          const lbl = document.createElement("label");
+          lbl.className = "mgr-deck-chip";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.value = d;
+          cb.checked = allowed.includes(d);
+          checkboxes.push(cb);
+          lbl.appendChild(cb);
+          lbl.appendChild(document.createTextNode(d));
+          checksWrap.appendChild(lbl);
+        });
+        card.appendChild(checksWrap);
+
+        const saveDecksBtn = document.createElement("button");
+        saveDecksBtn.type = "button";
+        saveDecksBtn.className = "btn-mini";
+        saveDecksBtn.textContent = "💾 Lưu bộ từ cấp phép";
+        saveDecksBtn.addEventListener("click", async () => {
+          const selected = checkboxes.filter((c) => c.checked).map((c) => c.value);
+          await fbDb.collection("classes").doc(cls.id).update({ allowedDecks: selected });
+          await publishManagerCurriculumIfOwner(Date.now());
+          showToast(`Đã cập nhật bộ từ cho lớp "${cls.name}"`);
+        });
+        card.appendChild(saveDecksBtn);
+
+        mgrClassesList.appendChild(card);
+      });
+    }
+
+    function renderMgrAssignmentSelectorsAndList() {
+      const prevCls = mgrAssignClassSelect.value;
+      mgrAssignClassSelect.innerHTML = "";
+      mgrClasses.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.name} (${c.joinCode})`;
+        mgrAssignClassSelect.appendChild(opt);
+      });
+      if (prevCls && mgrClasses.some((c) => c.id === prevCls)) {
+        mgrAssignClassSelect.value = prevCls;
+      }
+
+      const prevDeck = mgrAssignDeckSelect.value;
+      mgrAssignDeckSelect.innerHTML = '<option value="ALL">Tất cả bộ được cấp</option>';
+      decks.forEach((d) => {
+        const opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = d;
+        mgrAssignDeckSelect.appendChild(opt);
+      });
+      if (prevDeck) mgrAssignDeckSelect.value = prevDeck;
+
+      mgrAssignmentsList.innerHTML = "";
+      if (mgrAssignments.length === 0) {
+        mgrAssignmentsList.innerHTML = '<div style="font-size:0.84rem; color:var(--muted);">Chưa có bài tập nào được giao.</div>';
+        return;
+      }
+
+      const sorted = [...mgrAssignments].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      sorted.forEach((a) => {
+        const stuInClass = mgrStudents.filter((s) => s.classId === a.classId);
+        const doneCount = stuInClass.filter((s) => s.completedAssignments && s.completedAssignments[a.id]).length;
+
+        const row = document.createElement("div");
+        row.className = "mgr-student-row";
+        row.style.display = "flex";
+        row.style.justifyContent = "space-between";
+        row.style.alignItems = "center";
+        row.style.gap = "8px";
+        row.style.flexWrap = "wrap";
+
+        const info = document.createElement("div");
+        const dl = a.deadline ? a.deadline.split("-").reverse().join("/") : "Không có";
+        info.innerHTML = `<strong>${a.title}</strong><div style="font-size:0.78rem; color:var(--muted);">Lớp: ${a.className || "---"} · Bộ: ${a.deckName} · ${MODE_LABELS[a.mode] || a.mode} · Hạn: ${dl} · Hoàn thành: <strong>${doneCount}/${stuInClass.length}</strong></div>`;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-mini danger";
+        delBtn.textContent = "🗑️ Xóa";
+        delBtn.addEventListener("click", async () => {
+          await fbDb.collection("assignments").doc(a.id).delete();
+          showToast("Đã xóa bài tập.");
+        });
+
+        row.appendChild(info);
+        row.appendChild(delBtn);
+        mgrAssignmentsList.appendChild(row);
+      });
+    }
+
+    function renderMgrStudentsList() {
+      const prevFilter = mgrStudentClassFilter.value || "ALL";
+      mgrStudentClassFilter.innerHTML = '<option value="ALL">Tất cả các lớp</option>';
+      mgrClasses.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = c.name;
+        mgrStudentClassFilter.appendChild(opt);
+      });
+      mgrStudentClassFilter.value = prevFilter;
+
+      const list = prevFilter === "ALL" ? mgrStudents : mgrStudents.filter((s) => s.classId === prevFilter);
+      mgrStudentCountBadge.textContent = `${list.length} học viên`;
+      mgrStudentsList.innerHTML = "";
+
+      if (list.length === 0) {
+        mgrStudentsList.innerHTML = '<div style="font-size:0.84rem; color:var(--muted);">Chưa có học viên nào tham gia. Hãy gửi mã lớp 6 ký tự cho học viên!</div>';
+        return;
+      }
+
+      list.forEach((stu) => {
+        const classAssigns = mgrAssignments.filter((a) => a.classId === stu.classId);
+        const completedMap = stu.completedAssignments || {};
+        const doneCount = classAssigns.filter((a) => completedMap[a.id]).length;
+        const stats = stu.stats || { totalWords: 0, masteredWords: 0, dueWords: 0 };
+        const hs = stu.highScores || { match: 0, cloze: 0, reflex: 0, spelling: 0 };
+        const lastSeen = stu.lastActiveAt ? new Date(stu.lastActiveAt).toLocaleString("vi-VN") : "Chưa rõ";
+
+        const row = document.createElement("div");
+        row.className = "mgr-student-row";
+
+        const top = document.createElement("div");
+        top.style.display = "flex";
+        top.style.justifyContent = "space-between";
+        top.style.alignItems = "center";
+        top.style.gap = "8px";
+        top.style.flexWrap = "wrap";
+
+        const nameEl = document.createElement("div");
+        nameEl.innerHTML = `<strong>${stu.displayName || stu.email || "Học viên"}</strong> <span style="font-size:0.76rem; color:var(--muted);">(${stu.email || ""})</span><div style="font-size:0.75rem; color:var(--muted);">Hoạt động gần nhất: ${lastSeen}</div>`;
+
+        const moveSelect = document.createElement("select");
+        moveSelect.className = "modal-input";
+        moveSelect.style.width = "auto";
+        moveSelect.style.padding = "4px 8px";
+        moveSelect.style.fontSize = "0.78rem";
+        mgrClasses.forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c.id;
+          opt.textContent = `Lớp: ${c.name}`;
+          moveSelect.appendChild(opt);
+        });
+        moveSelect.value = stu.classId || "";
+        moveSelect.addEventListener("change", async () => {
+          const targetCls = mgrClasses.find((c) => c.id === moveSelect.value);
+          if (!targetCls) return;
+          await fbDb.collection("students").doc(stu.uid).update({
+            classId: targetCls.id,
+            className: targetCls.name,
+            joinCode: targetCls.joinCode
+          });
+          showToast(`Đã chuyển ${stu.displayName || "học viên"} sang lớp ${targetCls.name}`);
+        });
+
+        top.appendChild(nameEl);
+        top.appendChild(moveSelect);
+        row.appendChild(top);
+
+        const pills = document.createElement("div");
+        pills.className = "mgr-stats-grid";
+        pills.innerHTML = `
+          <span class="mgr-stat-pill">📚 Thuộc: ${stats.masteredWords || 0}/${stats.totalWords || 0} từ</span>
+          <span class="mgr-stat-pill">⏳ Cần ôn: ${stats.dueWords || 0}</span>
+          <span class="mgr-stat-pill">📋 Bài tập: ${doneCount}/${classAssigns.length}</span>
+          <span class="mgr-stat-pill">🧩 ${hs.match || 0}</span>
+          <span class="mgr-stat-pill">✍️ ${hs.cloze || 0}</span>
+          <span class="mgr-stat-pill">⚡ ${hs.reflex || 0}</span>
+          <span class="mgr-stat-pill">🔤 ${hs.spelling || 0}</span>
+        `;
+        row.appendChild(pills);
+        mgrStudentsList.appendChild(row);
+      });
+    }
+
+    function populateRulesTextarea() {
+      const mUid = fbCurrentUser ? fbCurrentUser.uid : "MANAGER_UID";
+      mgrRulesTextarea.value = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isManager() {
+      return request.auth != null && (
+        get(/databases/$(database)/documents/config/manager).data.managerUid == request.auth.uid
+      );
+    }
+    match /users/{userId} {
+      allow read, write: if request.auth != null && (request.auth.uid == userId || isManager());
+    }
+    match /config/manager {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && (!exists(/databases/$(database)/documents/config/manager) || isManager());
+    }
+    match /manager_curriculum/{docId} {
+      allow read: if request.auth != null;
+      allow write: if isManager();
+    }
+    match /classes/{classId} {
+      allow read: if request.auth != null;
+      allow write: if isManager();
+    }
+    match /assignments/{assignId} {
+      allow read: if request.auth != null;
+      allow write: if isManager();
+    }
+    match /students/{studentId} {
+      allow read: if request.auth != null && (request.auth.uid == studentId || isManager());
+      allow write: if request.auth != null && (request.auth.uid == studentId || isManager());
+    }
+  }
+}`;
+    }
+
+    // Sự kiện UI Manager & Học viên
+    openManagerFromHomeBtn.addEventListener("click", openManagerModal);
+    openManagerFromSyncBtn.addEventListener("click", () => {
+      closeSyncModal();
+      openManagerModal();
+    });
+    closeManagerModalTopBtn.addEventListener("click", closeManagerModal);
+    managerModal.addEventListener("click", (e) => {
+      if (e.target === managerModal) closeManagerModal();
+    });
+
+    mgrTabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        mgrTabBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.mgrTab;
+        mgrTabClasses.classList.toggle("hidden", tab !== "classes");
+        mgrTabAssignments.classList.toggle("hidden", tab !== "assignments");
+        mgrTabStudents.classList.toggle("hidden", tab !== "students");
+        mgrTabRules.classList.toggle("hidden", tab !== "rules");
+      });
+    });
+
+    claimManagerBtn.addEventListener("click", claimManagerRole);
+
+    mgrCreateClassBtn.addEventListener("click", async () => {
+      const name = (mgrNewClassNameInput.value || "").trim();
+      if (!name) { showToast("Vui lòng nhập tên lớp."); return; }
+      const joinCode = generateJoinCode();
+      await fbDb.collection("classes").add({
+        name,
+        joinCode,
+        allowedDecks: [],
+        managerUid: fbCurrentUser.uid,
+        createdAt: Date.now()
+      });
+      await publishManagerCurriculumIfOwner(Date.now());
+      mgrNewClassNameInput.value = "";
+      showToast(`🏫 Đã tạo lớp "${name}" với mã ${joinCode}`);
+    });
+
+    mgrCreateAssignBtn.addEventListener("click", async () => {
+      const classId = mgrAssignClassSelect.value;
+      const title = (mgrAssignTitleInput.value || "").trim();
+      const deckName = mgrAssignDeckSelect.value || "ALL";
+      const mode = mgrAssignModeSelect.value || "srs";
+      const deadline = mgrAssignDeadlineInput.value || "";
+      if (!classId || !title) {
+        showToast("Vui lòng chọn lớp và nhập tên bài tập.");
+        return;
+      }
+      const clsObj = mgrClasses.find((c) => c.id === classId);
+      await fbDb.collection("assignments").add({
+        classId,
+        className: clsObj ? clsObj.name : "",
+        title,
+        deckName,
+        mode,
+        deadline,
+        managerUid: fbCurrentUser.uid,
+        createdAt: Date.now()
+      });
+      mgrAssignTitleInput.value = "";
+      showToast(`📝 Đã giao bài "${title}"!`);
+    });
+
+    mgrStudentClassFilter.addEventListener("change", renderMgrStudentsList);
+    mgrCopyRulesBtn.addEventListener("click", () => {
+      navigator.clipboard?.writeText(mgrRulesTextarea.value).then(() => showToast("📋 Đã sao chép Firestore Rules!"));
+    });
+
+    function openJoinClassModal() {
+      joinClassErrorText.classList.add("hidden");
+      joinStudentNameInput.value = studentProfile?.displayName || fbNameInput.value || "";
+      joinClassCodeInput.value = studentProfile?.joinCode || "";
+      joinClassModal.classList.remove("hidden");
+    }
+
+    openJoinClassBtn.addEventListener("click", openJoinClassModal);
+    switchClassFromBannerBtn.addEventListener("click", openJoinClassModal);
+    closeJoinClassBtn.addEventListener("click", () => joinClassModal.classList.add("hidden"));
+    joinClassModal.addEventListener("click", (e) => {
+      if (e.target === joinClassModal) joinClassModal.classList.add("hidden");
+    });
+
+    confirmJoinClassBtn.addEventListener("click", async () => {
+      joinClassErrorText.classList.add("hidden");
+      const res = await joinClassByCode(joinClassCodeInput.value, joinStudentNameInput.value);
+      if (!res.ok) {
+        joinClassErrorText.textContent = res.error;
+        joinClassErrorText.classList.remove("hidden");
+        return;
+      }
+      joinClassModal.classList.add("hidden");
+      showToast(`🎓 Đã vào lớp "${res.className}"!`);
+    });
+
+    initFirebaseSync();
 
     // Khởi tạo ban đầu
     initPwaIconAndManifest();
