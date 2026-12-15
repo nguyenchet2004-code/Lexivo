@@ -6,32 +6,32 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="LexiIELTS" />
+  <meta name="apple-mobile-web-app-title" content="Lexivo" />
   <meta name="theme-color" content="#1d2a57" />
   <link id="pwaFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231d2a57'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='105' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='78' fill='%23ffffff'%3EL%3C/text%3E%3Ctext x='90' y='145' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='26' letter-spacing='3' fill='%23bfdbfe'%3EIELTS%3C/text%3E%3C/svg%3E" />
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
-  <title>LexiIELTS - Từ vựng IELTS C1-C2</title>
+  <title>Lexivo - Từ vựng IELTS C1-C2</title>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <style>
     :root {
-      --bg: #f4f6fb;
+      --bg: #f8fafc;
       --surface: #ffffff;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --cambridge-navy: #1d2a57;
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --primary-soft: #f1f5f9;
+      --cambridge-navy: #0f172a;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --accent: #0d9488;
+      --accent: #0f766e;
       --accent-soft: #f0fdfa;
-      --success: #059669;
+      --success: #15803d;
       --danger: #dc2626;
-      --warning: #d97706;
-      --radius: 18px;
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --warning: #b45309;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
 
     * {
@@ -58,7 +58,7 @@
 
     .app {
       width: 100%;
-      max-width: 720px;
+      max-width: 860px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -69,31 +69,51 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: nowrap;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
     }
 
     .brand {
       display: flex;
       align-items: center;
+      gap: 8px;
       flex-shrink: 0;
     }
 
-    .brand h1 {
-      font-size: 1.18rem;
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.74rem;
       font-weight: 900;
-      letter-spacing: -0.03em;
-      color: var(--cambridge-navy);
+      letter-spacing: -0.02em;
+    }
+
+    .brand h1 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0f172a;
       white-space: nowrap;
       cursor: pointer;
     }
 
     .mode-tabs {
       display: inline-flex;
-      background: #e2e8f0;
-      padding: 3px;
-      border-radius: 11px;
-      gap: 2px;
+      background: transparent;
+      padding: 0;
+      border-radius: 10px;
+      gap: 4px;
       flex-wrap: nowrap;
       overflow-x: auto;
     }
@@ -105,29 +125,57 @@
       color: #475569;
       font-family: inherit;
       font-size: 0.78rem;
-      font-weight: 700;
-      padding: 6px 9px;
-      border-radius: 8px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 9px;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    @media (max-width: 680px) {
+      .header {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 12px;
+      }
+      .mode-tabs {
+        width: 100%;
+        justify-content: flex-start;
+        padding-bottom: 2px;
+      }
+      .mode-tab {
+        font-size: 0.75rem;
+        padding: 6px 8px;
+      }
+    }
+
+    .mode-tab:hover:not(.active) {
+      background: #f1f5f9;
+      color: #0f172a;
     }
 
     .mode-tab.active {
-      background: var(--surface);
-      color: var(--primary);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
     }
 
     .tab-count {
       font-size: 0.7rem;
-      background: var(--primary-soft);
-      color: var(--primary);
+      background: #f1f5f9;
+      color: #334155;
       padding: 1px 6px;
       border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .mode-tab.active .tab-count {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
     }
 
     /* TRANG CHỦ & WORD OF THE DAY */
@@ -138,16 +186,17 @@
     }
 
     .home-srs-strip {
-      background: linear-gradient(135deg, #1d2a57 0%, #2563eb 100%);
-      color: #ffffff;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 20px;
+      padding: 16px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      box-shadow: 0 10px 26px rgba(29, 42, 87, 0.16);
+      box-shadow: var(--shadow);
     }
 
     .home-srs-info {
@@ -157,41 +206,45 @@
     }
 
     .home-date-tag {
-      font-size: 0.74rem;
+      font-size: 0.7rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      opacity: 0.82;
+      letter-spacing: 0.05em;
+      color: #1d4ed8;
+      background: #eff6ff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      width: fit-content;
     }
 
     .home-srs-headline {
-      font-size: 1.12rem;
+      font-size: 1.08rem;
       font-weight: 800;
       letter-spacing: -0.01em;
+      color: #0f172a;
     }
 
     .home-srs-sub {
       font-size: 0.82rem;
-      opacity: 0.88;
+      color: var(--muted);
     }
 
     .home-cta-btn {
       appearance: none;
       border: none;
-      background: #ffffff;
-      color: var(--cambridge-navy);
+      background: #0f172a;
+      color: #ffffff;
       font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 800;
-      padding: 10px 16px;
-      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 10px;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
       transition: transform 0.12s ease, background 0.15s ease;
     }
 
-    .home-cta-btn:hover { background: #eff6ff; transform: translateY(-1px); }
+    .home-cta-btn:hover { background: #1e293b; transform: translateY(-1px); }
 
     .wotd-card {
       background: var(--surface);
@@ -2130,8 +2183,9 @@
     }
 
     .student-banner {
-      background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
-      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
       border-radius: 14px;
       padding: 12px 14px;
       display: flex;
@@ -2297,8 +2351,9 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      background: linear-gradient(135deg, #f5f3ff 0%, #eff6ff 100%);
-      border: 1px solid #ddd6fe;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
       border-radius: 16px;
       padding: 16px 18px;
       margin-bottom: 12px;
@@ -2445,13 +2500,110 @@
       border-color: #dc2626;
       color: #991b1b;
     }
+
+    .auth-gate-wrap {
+      width: 100%;
+      min-height: calc(100vh - 60px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .auth-gate-card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    .auth-gate-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 100%;
+    }
+    .form-row label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #334155;
+    }
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      color: #0f172a;
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .modal-input:focus {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+    }
   </style>
 </head>
 <body>
-  <main class="app">
+  <!-- TRANG ĐĂNG NHẬP BẮT BUỘC TRƯỚC KHI VÀO APP -->
+  <section id="authGatePage" class="auth-gate-wrap">
+    <div class="auth-gate-card">
+      <div class="auth-gate-brand">
+        <span class="brand-badge" style="width:34px; height:34px; font-size:0.86rem;">LX</span>
+        <span style="font-size:1.35rem; font-weight:900; letter-spacing:-0.02em; color:#0f172a;">Lexivo</span>
+      </div>
+
+      <div class="mgr-tabs" style="margin-bottom:14px; padding-bottom:10px;">
+        <button type="button" class="mgr-tab-btn active" id="gateTabLoginBtn" style="flex:1;">Đăng nhập</button>
+        <button type="button" class="mgr-tab-btn" id="gateTabRegisterBtn" style="flex:1;">Tạo tài khoản</button>
+      </div>
+
+      <div class="form-row" style="margin-bottom:10px;">
+        <label for="gateEmailInput">Email</label>
+        <input type="email" class="modal-input" id="gateEmailInput" placeholder="vidu@gmail.com" autocomplete="email" />
+      </div>
+      <div class="form-row" style="margin-bottom:10px;">
+        <label for="gatePasswordInput">Mật khẩu</label>
+        <input type="password" class="modal-input" id="gatePasswordInput" placeholder="Tối thiểu 6 ký tự" autocomplete="current-password" />
+      </div>
+
+      <div id="gateRegisterFields" class="hidden">
+        <div class="form-row" style="margin-bottom:10px;">
+          <label for="gateNameInput">Họ và tên</label>
+          <input type="text" class="modal-input" id="gateNameInput" placeholder="VD: Nguyễn Minh Anh" />
+        </div>
+        <div class="form-row" style="margin-bottom:12px;">
+          <label for="gateJoinCodeInput">Mã lớp học (nếu là Học viên)</label>
+          <input type="text" class="modal-input" id="gateJoinCodeInput" placeholder="Mã 6 ký tự (bỏ trống nếu tự học)" style="text-transform:uppercase;" maxlength="10" />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center; margin-top:6px;">
+        <button type="button" class="btn btn-primary" id="gateLoginBtn" style="flex:1; padding:10px 16px; font-size:0.88rem;">Đăng nhập</button>
+        <button type="button" class="btn btn-primary hidden" id="gateRegisterBtn" style="flex:1; padding:10px 16px; font-size:0.88rem;">Tạo tài khoản</button>
+        <button type="button" class="btn-mini neutral" id="gateForgotPassBtn">Quên mật khẩu?</button>
+      </div>
+
+      <div id="gateAuthErrorText" style="margin-top:10px; font-size:0.8rem; color:#dc2626;" class="hidden"></div>
+      <div id="gateAuthSuccessText" style="margin-top:10px; font-size:0.8rem; color:#15803d;" class="hidden"></div>
+    </div>
+  </section>
+
+  <main class="app hidden" id="mainAppShell">
     <header class="header">
       <div class="brand">
-        <h1 id="brandHomeBtn" title="Về Trang chủ">LexiIELTS</h1>
+        <span class="brand-badge">LX</span>
+        <h1 id="brandHomeBtn" title="Về Trang chủ">Lexivo</h1>
       </div>
       <nav class="mode-tabs" aria-label="Chế độ học">
         <button type="button" class="mode-tab active" id="tabHomeBtn">🏠 Trang chủ</button>
@@ -2472,7 +2624,7 @@
           <div class="home-srs-sub" id="homeSrsSub">Kho từ cá nhân: 8 từ · 3 bộ thẻ</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <button type="button" class="btn-mini hidden" id="openManagerFromHomeBtn" style="background:#7c3aed; color:#fff; border-color:#7c3aed;">🎓 Quản lý lớp</button>
+          <button type="button" class="btn-mini hidden" id="openManagerFromHomeBtn" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">🎓 Quản lý lớp</button>
           <button type="button" class="btn-mini neutral hidden" id="openJoinClassBtn" title="Nhập hoặc đổi mã lớp học">🏫 Mã lớp học</button>
           <button type="button" class="btn-mini neutral" id="openSyncFromHomeBtn" title="Tài khoản &amp; Đồng bộ Cloud">☁️ Đồng bộ</button>
           <button type="button" class="btn-mini danger hidden" id="homeQuickLogoutBtn" title="Đăng xuất tài khoản">🚪 Đăng xuất</button>
@@ -7593,8 +7745,8 @@
           if (appleLink) appleLink.href = pngUrl;
 
           const manifestObj = {
-            name: "LexiIELTS",
-            short_name: "LexiIELTS",
+            name: "Lexivo",
+            short_name: "Lexivo",
             start_url: ".",
             display: "standalone",
             background_color: "#f4f6fb",
@@ -7693,6 +7845,11 @@
 
     function updateSyncUiForAuthState(user) {
       updateSyncButtonsLabel();
+      const authGatePageEl = document.getElementById("authGatePage");
+      const mainAppShellEl = document.getElementById("mainAppShell");
+      if (authGatePageEl) authGatePageEl.classList.toggle("hidden", Boolean(user));
+      if (mainAppShellEl) mainAppShellEl.classList.toggle("hidden", !user);
+
       const quickLogoutHome = document.getElementById("homeQuickLogoutBtn");
       if (quickLogoutHome) quickLogoutHome.classList.toggle("hidden", !user);
       const modalTitleEl = document.getElementById("syncModalTitle");
@@ -7707,12 +7864,13 @@
         fbLoggedOutBox.classList.remove("hidden");
         fbLoggedInBox.classList.add("hidden");
         if (modalTitleEl) modalTitleEl.textContent = "🔑 Đăng nhập";
+        if (syncModal) syncModal.classList.add("hidden");
       }
     }
 
     function buildSyncPayload() {
       return {
-        app: "LexiIELTS",
+        app: "Lexivo",
         version: 1,
         updatedAt: getLocalUpdatedAt() || Date.now(),
         decks,
@@ -7934,7 +8092,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `lexi-ielts-backup-${getLocalDateKey()}.json`;
+      a.download = `lexivo-backup-${getLocalDateKey()}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -7953,7 +8111,7 @@
         if (fbCurrentUser) await pushToCloudNow(true);
         showToast(`📂 Đã khôi phục ${vocabCorpus.length} từ vựng và lịch ôn SRS!`);
       } catch (err) {
-        showToast("Tệp sao lưu .json không đúng định dạng LexiIELTS.");
+        showToast("Tệp sao lưu .json không đúng định dạng Lexivo.");
       } finally {
         importBackupJsonInput.value = "";
       }
@@ -8696,13 +8854,16 @@
         return;
       }
 
-      const pendingJoinCode = (fbJoinCodeInput?.value || "").trim().toUpperCase();
-      const pendingName = (fbNameInput?.value || "").trim();
+      const gateCodeEl = document.getElementById("gateJoinCodeInput");
+      const gateNameEl = document.getElementById("gateNameInput");
+      const pendingJoinCode = ((gateCodeEl?.value || fbJoinCodeInput?.value || "")).trim().toUpperCase();
+      const pendingName = ((gateNameEl?.value || fbNameInput?.value || "")).trim();
 
       if (pendingJoinCode) {
         const res = await joinClassByCode(pendingJoinCode, pendingName);
         if (res.ok) {
-          fbJoinCodeInput.value = "";
+          if (fbJoinCodeInput) fbJoinCodeInput.value = "";
+          if (gateCodeEl) gateCodeEl.value = "";
           showToast(`🎓 Đã tham gia lớp "${res.className}"!`);
           return;
         }
@@ -9630,6 +9791,104 @@ service cloud.firestore {
     }
     if (authTabLoginBtn) authTabLoginBtn.addEventListener("click", () => setAuthModalMode("login"));
     if (authTabRegisterBtn) authTabRegisterBtn.addEventListener("click", () => setAuthModalMode("register"));
+
+
+    const gateTabLoginBtn = document.getElementById("gateTabLoginBtn");
+    const gateTabRegisterBtn = document.getElementById("gateTabRegisterBtn");
+    const gateEmailInput = document.getElementById("gateEmailInput");
+    const gatePasswordInput = document.getElementById("gatePasswordInput");
+    const gateRegisterFields = document.getElementById("gateRegisterFields");
+    const gateNameInput = document.getElementById("gateNameInput");
+    const gateJoinCodeInput = document.getElementById("gateJoinCodeInput");
+    const gateLoginBtn = document.getElementById("gateLoginBtn");
+    const gateRegisterBtn = document.getElementById("gateRegisterBtn");
+    const gateForgotPassBtn = document.getElementById("gateForgotPassBtn");
+    const gateAuthErrorText = document.getElementById("gateAuthErrorText");
+    const gateAuthSuccessText = document.getElementById("gateAuthSuccessText");
+
+    function setGateAuthMode(mode) {
+      const isReg = mode === "register";
+      gateTabLoginBtn.classList.toggle("active", !isReg);
+      gateTabRegisterBtn.classList.toggle("active", isReg);
+      gateRegisterFields.classList.toggle("hidden", !isReg);
+      gateLoginBtn.classList.toggle("hidden", isReg);
+      gateRegisterBtn.classList.toggle("hidden", !isReg);
+      gateAuthErrorText.classList.add("hidden");
+      gateAuthSuccessText.classList.add("hidden");
+    }
+
+    function showGateMsg(msg, isError = true) {
+      gateAuthErrorText.classList.add("hidden");
+      gateAuthSuccessText.classList.add("hidden");
+      if (!msg) return;
+      if (isError) {
+        gateAuthErrorText.textContent = msg;
+        gateAuthErrorText.classList.remove("hidden");
+      } else {
+        gateAuthSuccessText.textContent = msg;
+        gateAuthSuccessText.classList.remove("hidden");
+      }
+    }
+
+    async function handleGateAuth(isRegister) {
+      if (!fbAuth) {
+        showGateMsg("Chưa kết nối được Firebase. Hãy kiểm tra mạng và tải lại trang.");
+        return;
+      }
+      const email = (gateEmailInput.value || "").trim();
+      const password = gatePasswordInput.value || "";
+      if (!email || !password) {
+        showGateMsg("Vui lòng nhập đầy đủ Email và Mật khẩu.");
+        return;
+      }
+      showGateMsg("");
+      gateLoginBtn.disabled = true;
+      gateRegisterBtn.disabled = true;
+      try {
+        if (isRegister) {
+          const cred = await fbAuth.createUserWithEmailAndPassword(email, password);
+          const initName = (gateNameInput.value || "").trim();
+          if (initName && cred.user) {
+            await cred.user.updateProfile({ displayName: initName });
+            updateSyncUiForAuthState(cred.user);
+          }
+          showToast("🎉 Tạo tài khoản thành công!");
+        } else {
+          await fbAuth.signInWithEmailAndPassword(email, password);
+          showToast("Đăng nhập thành công!");
+        }
+        gatePasswordInput.value = "";
+      } catch (err) {
+        showGateMsg(translateFirebaseAuthError(err), true);
+      } finally {
+        gateLoginBtn.disabled = false;
+        gateRegisterBtn.disabled = false;
+      }
+    }
+
+    gateTabLoginBtn.addEventListener("click", () => setGateAuthMode("login"));
+    gateTabRegisterBtn.addEventListener("click", () => setGateAuthMode("register"));
+    gateLoginBtn.addEventListener("click", () => handleGateAuth(false));
+    gateRegisterBtn.addEventListener("click", () => handleGateAuth(true));
+    gatePasswordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        handleGateAuth(gateTabRegisterBtn.classList.contains("active"));
+      }
+    });
+    gateForgotPassBtn.addEventListener("click", async () => {
+      if (!fbAuth) return;
+      const email = (gateEmailInput.value || "").trim();
+      if (!email) {
+        showGateMsg("Nhập Email vào ô trên trước khi bấm Quên mật khẩu.");
+        return;
+      }
+      try {
+        await fbAuth.sendPasswordResetEmail(email);
+        showGateMsg(`📧 Đã gửi link đặt lại mật khẩu tới ${email}.`, false);
+      } catch (err) {
+        showGateMsg(err.message || "Không gửi được email đặt lại mật khẩu.", true);
+      }
+    });
 
     initFirebaseSync();
 
