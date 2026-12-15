@@ -2583,8 +2583,8 @@
           <input type="text" class="modal-input" id="gateNameInput" placeholder="VD: Nguyễn Minh Anh" />
         </div>
         <div class="form-row" style="margin-bottom:12px;">
-          <label for="gateJoinCodeInput">Mã lớp học (nếu là Học viên)</label>
-          <input type="text" class="modal-input" id="gateJoinCodeInput" placeholder="Mã 6 ký tự (bỏ trống nếu tự học)" style="text-transform:uppercase;" maxlength="10" />
+          <label for="gateJoinCodeInput">Mã lớp học (bắt buộc cho Học viên) hoặc mã Manager</label>
+          <input type="text" class="modal-input" id="gateJoinCodeInput" placeholder="Nhập mã lớp 6 ký tự" style="text-transform:uppercase;" maxlength="20" />
         </div>
       </div>
 
@@ -2593,6 +2593,17 @@
         <button type="button" class="btn btn-primary hidden" id="gateRegisterBtn" style="flex:1; padding:10px 16px; font-size:0.88rem;">Tạo tài khoản</button>
         <button type="button" class="btn-mini neutral" id="gateForgotPassBtn">Quên mật khẩu?</button>
       </div>
+
+      <div style="display:flex; align-items:center; gap:10px; margin:14px 0 12px 0;">
+        <div style="flex:1; height:1px; background:#e2e8f0;"></div>
+        <span style="font-size:0.74rem; color:#64748b; font-weight:600;">hoặc</span>
+        <div style="flex:1; height:1px; background:#e2e8f0;"></div>
+      </div>
+
+      <button type="button" class="btn" id="gateGoogleLoginBtn" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 14px; font-size:0.86rem; font-weight:700; background:#ffffff; border:1px solid #cbd5e1; color:#0f172a; border-radius:10px;">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Tiếp tục với Google
+      </button>
 
       <div id="gateAuthErrorText" style="margin-top:10px; font-size:0.8rem; color:#dc2626;" class="hidden"></div>
       <div id="gateAuthSuccessText" style="margin-top:10px; font-size:0.8rem; color:#15803d;" class="hidden"></div>
@@ -3437,7 +3448,10 @@
             <button type="button" class="btn-mini danger" id="fbLogoutBtn" style="margin-left:auto;">🚪 Đăng xuất</button>
           </div>
           <div id="claimManagerBox" class="hidden" style="margin-top:10px; padding-top:8px; border-top:1px dashed #86efac;">
-            <button type="button" class="btn-mini" id="claimManagerBtn" style="background:#fef3c7; border-color:#fcd34d; color:#92400e;">👑 Kích hoạt quyền Manager</button>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="text" class="modal-input" id="claimManagerCodeInput" placeholder="Nhập mã Manager..." style="flex:1; padding:6px 10px; font-size:0.8rem;" />
+              <button type="button" class="btn-mini" id="claimManagerBtn" style="background:#fef3c7; border-color:#fcd34d; color:#92400e; white-space:nowrap;">👑 Kích hoạt Manager</button>
+            </div>
           </div>
         </div>
 
@@ -7822,11 +7836,15 @@
       const code = (err && err.code) || "";
       if (code === "auth/invalid-email") return "Email không đúng định dạng.";
       if (code === "auth/user-not-found" || code === "auth/wrong-password" || code === "auth/invalid-credential") {
-        return "Sai email hoặc mật khẩu. Nếu lần đầu dùng, bạn hãy bấm 'Tạo tài khoản mới'.";
+        return "Sai email hoặc mật khẩu. Nếu lần đầu dùng, bạn hãy bấm 'Tạo tài khoản'.";
       }
       if (code === "auth/email-already-in-use") return "Email này đã được đăng ký rồi. Hãy bấm 'Đăng nhập'.";
       if (code === "auth/weak-password") return "Mật khẩu cần tối thiểu 6 ký tự.";
       if (code === "auth/network-request-failed") return "Không có kết nối mạng. Vui lòng kiểm tra lại.";
+      if (code === "auth/operation-not-allowed") return "Đăng nhập Google chưa được bật trong Firebase Console (Authentication -> Sign-in method -> Google).";
+      if (code === "auth/unauthorized-domain") return "Tên miền hiện tại chưa được cấp phép trong Firebase Console (Authorized domains). Hãy mở trên GitHub Pages để đăng nhập Google.";
+      if (code === "auth/operation-not-supported-in-this-environment") return "Khung xem trước hiện tại chặn cửa sổ Google. Hãy mở trang web trên GitHub Pages để đăng nhập Google.";
+      if (code === "auth/popup-closed-by-user") return "Bạn đã đóng cửa sổ đăng nhập Google.";
       return (err && err.message) || "Không thể đăng nhập lúc này.";
     }
 
@@ -8859,6 +8877,13 @@
       const pendingJoinCode = ((gateCodeEl?.value || fbJoinCodeInput?.value || "")).trim().toUpperCase();
       const pendingName = ((gateNameEl?.value || fbNameInput?.value || "")).trim();
 
+      if (pendingJoinCode === MANAGER_SECRET_CODE) {
+        if (fbJoinCodeInput) fbJoinCodeInput.value = "";
+        if (gateCodeEl) gateCodeEl.value = "";
+        await claimManagerRole(MANAGER_SECRET_CODE);
+        return;
+      }
+
       if (pendingJoinCode) {
         const res = await joinClassByCode(pendingJoinCode, pendingName);
         if (res.ok) {
@@ -8884,8 +8909,16 @@
       applyRoleUi();
     }
 
-    async function claimManagerRole() {
+    const MANAGER_SECRET_CODE = "LEXIVOADMIN";
+
+    async function claimManagerRole(providedCode = "") {
       if (!fbDb || !fbCurrentUser) return;
+      const codeInputEl = document.getElementById("claimManagerCodeInput");
+      const code = String(providedCode || (codeInputEl ? codeInputEl.value : "")).trim().toUpperCase();
+      if (code !== MANAGER_SECRET_CODE) {
+        showToast("Mã kích hoạt Manager không đúng.");
+        return;
+      }
       try {
         const cfgRef = fbDb.collection("config").doc("manager");
         const snap = await cfgRef.get();
@@ -9531,7 +9564,7 @@ service cloud.firestore {
       }, null, 2);
     });
 
-    claimManagerBtn.addEventListener("click", claimManagerRole);
+    claimManagerBtn.addEventListener("click", () => claimManagerRole());
     mgrExportCsvBtn.addEventListener("click", exportClassProgressCsv);
 
     mgrCreateClassBtn.addEventListener("click", async () => {
@@ -9841,17 +9874,34 @@ service cloud.firestore {
         showGateMsg("Vui lòng nhập đầy đủ Email và Mật khẩu.");
         return;
       }
+      const code = (gateJoinCodeInput.value || "").trim().toUpperCase();
+      const initName = (gateNameInput.value || "").trim();
+
+      if (isRegister) {
+        if (!code) {
+          showGateMsg("Vui lòng nhập Mã lớp học (6 ký tự) hoặc mã Manager.");
+          return;
+        }
+      }
+
       showGateMsg("");
       gateLoginBtn.disabled = true;
       gateRegisterBtn.disabled = true;
       try {
         if (isRegister) {
           const cred = await fbAuth.createUserWithEmailAndPassword(email, password);
-          const initName = (gateNameInput.value || "").trim();
           if (initName && cred.user) {
             await cred.user.updateProfile({ displayName: initName });
-            updateSyncUiForAuthState(cred.user);
           }
+          if (code !== MANAGER_SECRET_CODE && fbDb) {
+            const qSnap = await fbDb.collection("classes").where("joinCode", "==", code).limit(1).get();
+            if (qSnap.empty) {
+              try { await cred.user.delete(); } catch (delErr) {}
+              showGateMsg("Mã lớp học không tồn tại. Vui lòng kiểm tra lại với giáo viên.", true);
+              return;
+            }
+          }
+          if (cred.user) updateSyncUiForAuthState(cred.user);
           showToast("🎉 Tạo tài khoản thành công!");
         } else {
           await fbAuth.signInWithEmailAndPassword(email, password);
@@ -9864,6 +9914,34 @@ service cloud.firestore {
         gateLoginBtn.disabled = false;
         gateRegisterBtn.disabled = false;
       }
+    }
+
+    const gateGoogleLoginBtn = document.getElementById("gateGoogleLoginBtn");
+    if (gateGoogleLoginBtn) {
+      gateGoogleLoginBtn.addEventListener("click", async () => {
+        if (!fbAuth) {
+          showGateMsg("Chưa kết nối được Firebase.");
+          return;
+        }
+        showGateMsg("");
+        gateGoogleLoginBtn.disabled = true;
+        try {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          await fbAuth.signInWithPopup(provider);
+          showToast("Đăng nhập Google thành công!");
+        } catch (err) {
+          if (err && err.code === "auth/popup-blocked") {
+            try {
+              const provider = new firebase.auth.GoogleAuthProvider();
+              await fbAuth.signInWithRedirect(provider);
+              return;
+            } catch (reErr) {}
+          }
+          showGateMsg(translateFirebaseAuthError(err), true);
+        } finally {
+          gateGoogleLoginBtn.disabled = false;
+        }
+      });
     }
 
     gateTabLoginBtn.addEventListener("click", () => setGateAuthMode("login"));
