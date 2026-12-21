@@ -2552,6 +2552,84 @@
       border-color: #0f172a;
       box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
     }
+
+    .pos-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .pos-pills-row.centered {
+      justify-content: center;
+    }
+    .pos-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: lowercase;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .pos-pill.v { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .pos-pill.n { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+    .pos-pill.adj { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+    .pos-pill.adv { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+    .pos-pill.idm { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+    .cambridge-pos-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .cambridge-pos-item {
+      border-left: 3px solid #cbd5e1;
+      padding: 5px 10px;
+      background: #f8fafc;
+      border-radius: 0 8px 8px 0;
+    }
+    .cambridge-pos-item.v { border-left-color: #2563eb; }
+    .cambridge-pos-item.n { border-left-color: #16a34a; }
+    .cambridge-pos-item.adj { border-left-color: #d97706; }
+    .cambridge-pos-item.adv { border-left-color: #7c3aed; }
+    .cambridge-pos-item-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .cambridge-pos-item-def {
+      font-size: 0.9rem;
+      color: #0f172a;
+      line-height: 1.45;
+      margin: 0;
+    }
+    .field-value {
+      white-space: pre-line;
+    }
+    .example-pos-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-right: 6px;
+      vertical-align: baseline;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #334155;
+      text-transform: lowercase;
+    }
+    .example-pos-badge.v { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .example-pos-badge.n { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+    .example-pos-badge.adj { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+    .example-pos-badge.adv { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+    .example-pos-badge.idm { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
   </style>
 </head>
 <body>
@@ -2816,6 +2894,7 @@
 
         <div class="front-content" id="frontNormalView">
           <div class="word-title" id="frontWord"></div>
+          <div class="pos-pills-row centered hidden" id="frontPosRow"></div>
           <div class="grammar-pill hidden" id="frontGrammar"></div>
           <div class="ipa-stack" id="frontIpaStack"></div>
         </div>
@@ -2832,6 +2911,7 @@
               <strong id="backWord"></strong>
               <span class="ipa-inline" id="backIpa"></span>
             </div>
+            <div class="pos-pills-row hidden" id="backPosRow" style="margin-top:4px;"></div>
             <div class="cambridge-labels hidden" id="backLabels"></div>
           </div>
 
@@ -4076,10 +4156,12 @@
     const tapHintEl = document.getElementById("tapHint");
 
     const frontWordEl = document.getElementById("frontWord");
+    const frontPosRowEl = document.getElementById("frontPosRow");
     const frontGrammarEl = document.getElementById("frontGrammar");
     const frontIpaStackEl = document.getElementById("frontIpaStack");
 
     const backWordEl = document.getElementById("backWord");
+    const backPosRowEl = document.getElementById("backPosRow");
     const backIpaEl = document.getElementById("backIpa");
     const backLabelsEl = document.getElementById("backLabels");
     const backEnDefEl = document.getElementById("backEnDef");
@@ -4262,6 +4344,18 @@
     function buildHighlightedExample(sentence, wordWithPos, collocations) {
       const p = document.createElement("p");
       p.className = "example-box";
+
+      let cleanSentence = String(sentence || "");
+      const posPrefixMatch = cleanSentence.match(/^\(([a-z]+)\)\s+(.+)$/i);
+      if (posPrefixMatch) {
+        const abbr = posToAbbr(posPrefixMatch[1]);
+        const badge = document.createElement("span");
+        badge.className = `example-pos-badge ${abbr || ""}`;
+        badge.textContent = `(${abbr || posPrefixMatch[1].toLowerCase()})`;
+        p.appendChild(badge);
+        cleanSentence = posPrefixMatch[2];
+      }
+      sentence = cleanSentence;
 
       const headword = getCleanHeadword(wordWithPos);
       const patterns = [];
@@ -5049,7 +5143,9 @@
 
       cardAudioGroupEl.classList.toggle("hidden", isReverseMode && !isFlipped);
 
-      frontWordEl.textContent = item.word;
+      const itemPosList = getPosListForItem(item);
+      frontWordEl.textContent = itemPosList.length > 0 ? getCleanHeadword(item.word) : item.word;
+      renderPosPillsInto(frontPosRowEl, itemPosList);
       if (item.grammar) {
         frontGrammarEl.textContent = item.grammar;
         frontGrammarEl.classList.remove("hidden");
@@ -5088,7 +5184,8 @@
         frontReverseLabelsEl.classList.add("hidden");
       }
 
-      backWordEl.textContent = item.word;
+      backWordEl.textContent = itemPosList.length > 0 ? getCleanHeadword(item.word) : item.word;
+      renderPosPillsInto(backPosRowEl, itemPosList);
       const ipaSummary = [
         item.ipaUk ? `UK ${item.ipaUk}` : "",
         item.ipaUs && item.ipaUs !== item.ipaUk ? `US ${item.ipaUs}` : ""
@@ -5108,7 +5205,30 @@
         backLabelsEl.classList.add("hidden");
       }
 
-      backEnDefEl.textContent = item.enDef || "-";
+      if (Array.isArray(item.posSections) && item.posSections.length > 1) {
+        backEnDefEl.innerHTML = "";
+        const stack = document.createElement("div");
+        stack.className = "cambridge-pos-stack";
+        item.posSections.forEach((sec) => {
+          const box = document.createElement("div");
+          box.className = `cambridge-pos-item ${sec.pos || ""}`;
+          const head = document.createElement("div");
+          head.className = "cambridge-pos-item-head";
+          const pill = document.createElement("span");
+          pill.className = `pos-pill ${sec.pos || ""}`;
+          pill.textContent = sec.fullPos || posAbbrToFullName(sec.pos);
+          head.appendChild(pill);
+          const defP = document.createElement("p");
+          defP.className = "cambridge-pos-item-def";
+          defP.textContent = sec.definition || "";
+          box.appendChild(head);
+          box.appendChild(defP);
+          stack.appendChild(box);
+        });
+        backEnDefEl.appendChild(stack);
+      } else {
+        backEnDefEl.textContent = item.enDef || "-";
+      }
       backViDefEl.textContent = item.viDef || "-";
 
       backExamplesEl.innerHTML = "";
@@ -5993,15 +6113,115 @@
 
     // 11. CHẾ ĐỘ TRA TỪ ĐIỂN ĐA NGUỒN CHUẨN THẺ HỌC + LƯU 1 CHẠM KHÔNG CẦN NHẬP TAY
     function posToAbbr(pos) {
-      const p = (pos || "").toLowerCase();
+      const p = (pos || "").toLowerCase().trim();
       if (p.includes("verb") || p === "v") return "v";
       if (p.includes("noun") || p === "n") return "n";
       if (p.includes("adj")) return "adj";
       if (p.includes("adv")) return "adv";
       if (p.includes("prep")) return "prep";
       if (p.includes("conj")) return "conj";
+      if (p.includes("pron")) return "pron";
+      if (p.includes("interj")) return "interj";
       if (p.includes("idiom") || p.includes("phrase")) return "idm";
       return p;
+    }
+
+    function posAbbrToFullName(abbr) {
+      const map = {
+        v: "verb",
+        n: "noun",
+        adj: "adjective",
+        adv: "adverb",
+        prep: "preposition",
+        conj: "conjunction",
+        pron: "pronoun",
+        interj: "interjection",
+        idm: "idiom"
+      };
+      return map[(abbr || "").toLowerCase()] || abbr || "";
+    }
+
+    function extractAllPosInfo(primaryMeanings, secondaryMeanings) {
+      const posMap = new Map();
+      const sources = [primaryMeanings, secondaryMeanings];
+      let firstSeenIdx = 0;
+
+      sources.forEach((list) => {
+        if (!Array.isArray(list)) return;
+        list.forEach((m) => {
+          const abbr = posToAbbr(m.partOfSpeech);
+          if (!abbr || abbr === "word") return;
+          const defs = Array.isArray(m.definitions) ? m.definitions : [];
+          if (!posMap.has(abbr)) {
+            posMap.set(abbr, {
+              pos: abbr,
+              fullPos: posAbbrToFullName(abbr),
+              definition: "",
+              example: "",
+              score: 0,
+              order: firstSeenIdx++
+            });
+          }
+          const entry = posMap.get(abbr);
+          entry.score += defs.length;
+          defs.forEach((d) => {
+            if (!d) return;
+            if (!entry.definition && d.definition && String(d.definition).trim()) {
+              entry.definition = String(d.definition).trim();
+            }
+            if (!entry.example && d.example && String(d.example).trim()) {
+              entry.example = String(d.example).trim();
+            }
+          });
+        });
+      });
+
+      // Sắp xếp từ loại phổ biến hơn (nhiều nét nghĩa hơn) lên trước; nếu bằng nhau giữ thứ tự từ điển
+      const sorted = Array.from(posMap.values()).sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.order - b.order;
+      });
+
+      const posList = sorted.map((e) => e.pos);
+      const posSections = sorted
+        .filter((e) => Boolean(e.definition))
+        .map((e) => ({
+          pos: e.pos,
+          fullPos: e.fullPos,
+          definition: e.definition,
+          example: e.example || ""
+        }));
+
+      return { posList, posSections };
+    }
+
+    function getPosListForItem(item) {
+      if (!item) return [];
+      if (Array.isArray(item.posList) && item.posList.length > 0) {
+        return Array.from(new Set(item.posList.map(posToAbbr).filter(Boolean)));
+      }
+      const match = String(item.word || "").match(/\(([^)]+)\)\s*$/);
+      if (!match) return [];
+      return match[1]
+        .split(/[,/&]+|\band\b/i)
+        .map((s) => posToAbbr(s))
+        .filter((s) => s && ["v", "n", "adj", "adv", "prep", "conj", "pron", "interj", "idm"].includes(s));
+    }
+
+    function renderPosPillsInto(container, posList) {
+      if (!container) return;
+      container.innerHTML = "";
+      if (!posList || posList.length === 0) {
+        container.classList.add("hidden");
+        return;
+      }
+      posList.forEach((abbr) => {
+        const pill = document.createElement("span");
+        pill.className = `pos-pill ${abbr}`;
+        pill.textContent = posAbbrToFullName(abbr);
+        container.appendChild(pill);
+      });
+      container.classList.remove("hidden");
     }
 
     function stripHtmlSafe(rawHtml) {
@@ -6150,6 +6370,8 @@
         grammar: cardDraft.grammar || "",
         ipaUk: cardDraft.ipaUk || "",
         ipaUs: cardDraft.ipaUs || "",
+        posList: Array.isArray(cardDraft.posList) ? cardDraft.posList : [],
+        posSections: Array.isArray(cardDraft.posSections) ? cardDraft.posSections : [],
         enDef: cardDraft.enDef || "",
         viDef: cardDraft.viDef || "",
         examples: cardDraft.examples || [],
@@ -6278,6 +6500,20 @@
       return "";
     }
 
+    async function fetchVietnameseForDef(shortEnDef) {
+      if (!shortEnDef) return "";
+      try {
+        const cleaned = String(shortEnDef).replace(/\s+/g, " ").trim().slice(0, 150);
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(cleaned)}&langpair=en|vi`);
+        if (!res.ok) return "";
+        const data = await res.json();
+        return data && data.responseData && data.responseData.translatedText
+          ? String(data.responseData.translatedText).trim()
+          : "";
+      } catch (e) {}
+      return "";
+    }
+
     async function lookupDictionaryWord(rawQuery) {
       const query = (rawQuery || dictLookupInput.value || "").trim();
       if (!query) {
@@ -6337,20 +6573,45 @@
       const firstMeaning = mergedMeanings[0] || {};
       const firstPosAbbr = posToAbbr(firstMeaning.partOfSpeech);
       const firstDef = (firstMeaning.definitions && firstMeaning.definitions[0]) || {};
+      const allPosInfo = extractAllPosInfo(
+        mergedMeanings,
+        freeData && Array.isArray(freeData.meanings) ? freeData.meanings : []
+      );
+      const posList = allPosInfo.posList.length > 0 ? allPosInfo.posList : (firstPosAbbr ? [firstPosAbbr] : []);
+      const posSections = allPosInfo.posSections;
+      const combinedPosLabel = posList.join(", ");
 
-      // Thu thập ví dụ từ cả 2 nguồn
+      // Thu thập ví dụ ngữ cảnh: ưu tiên ít nhất 1 ví dụ cho MỖI từ loại theo đúng thứ tự phổ biến
       const examples = [];
-      mergedMeanings.forEach((m) => {
-        (m.definitions || []).forEach((d) => {
-          if (d.example && examples.length < 3) examples.push(d.example);
+      const seenExLower = new Set();
+      const topPosSections = posSections.slice(0, 4);
+
+      if (topPosSections.length > 1) {
+        topPosSections.forEach((sec) => {
+          if (sec.example && !seenExLower.has(sec.example.toLowerCase())) {
+            seenExLower.add(sec.example.toLowerCase());
+            examples.push(`(${sec.pos}) ${sec.example}`);
+          }
         });
-      });
-      if (examples.length === 0 && freeData && Array.isArray(freeData.meanings)) {
-        freeData.meanings.forEach((m) => {
-          (m.definitions || []).forEach((d) => {
-            if (d.example && examples.length < 3) examples.push(d.example);
+      } else {
+        const collectSinglePosExamples = (list) => {
+          if (!Array.isArray(list)) return;
+          list.forEach((m) => {
+            (m.definitions || []).forEach((d) => {
+              if (d && d.example && examples.length < 3) {
+                const exTxt = String(d.example).trim();
+                if (exTxt && !seenExLower.has(exTxt.toLowerCase())) {
+                  seenExLower.add(exTxt.toLowerCase());
+                  examples.push(exTxt);
+                }
+              }
+            });
           });
-        });
+        };
+        collectSinglePosExamples(mergedMeanings);
+        if (examples.length === 0 && freeData && Array.isArray(freeData.meanings)) {
+          collectSinglePosExamples(freeData.meanings);
+        }
       }
 
       // Gộp Synonyms & Antonyms
@@ -6367,20 +6628,38 @@
         });
       }
 
-      // Dịch nhanh nghĩa tiếng Việt tự động (MyMemory)
-      const viDef = await fetchVietnameseTranslation(query, firstDef.definition || "");
+      // Dịch nghĩa tiếng Việt theo từng từ loại (xuống dòng rõ ràng, từ loại phổ biến ở dòng trước)
+      let viDef = "";
+      if (topPosSections.length > 1) {
+        const viLines = await Promise.all(
+          topPosSections.map(async (sec) => {
+            const tr = await fetchVietnameseForDef(sec.definition);
+            return tr ? `(${sec.pos}) ${tr}` : "";
+          })
+        );
+        viDef = viLines.filter(Boolean).join("\n");
+      }
+      if (!viDef) {
+        viDef = await fetchVietnameseTranslation(query, (topPosSections[0] && topPosSections[0].definition) || firstDef.definition || "");
+      }
       const camMeta = extractCambridgeMetaFromDefs(mergedMeanings);
 
       const headword = (freeData && freeData.word) || query;
+      const combinedEnDef = topPosSections.length > 1
+        ? topPosSections.map((s) => `(${s.pos}) ${s.definition}`).join("\n")
+        : ((topPosSections[0] && topPosSections[0].definition) || firstDef.definition || "");
+
       const cardDraft = {
-        word: firstPosAbbr ? `${headword} (${firstPosAbbr})` : headword,
+        word: combinedPosLabel ? `${headword} (${combinedPosLabel})` : headword,
         cefr: "",
         register: camMeta.register,
         attitude: camMeta.attitude,
         grammar: camMeta.grammar,
+        posList,
+        posSections: topPosSections,
         ipaUk,
         ipaUs,
-        enDef: firstDef.definition || "",
+        enDef: combinedEnDef,
         viDef: viDef || "",
         examples,
         collocations: dmData.collocations || [],
@@ -6472,8 +6751,14 @@
       const headLeft = document.createElement("div");
       const hw = document.createElement("div");
       hw.className = "dict-headword";
-      hw.textContent = cardDraft.word;
+      hw.textContent = headword;
       headLeft.appendChild(hw);
+      if (Array.isArray(cardDraft.posList) && cardDraft.posList.length > 0) {
+        const dictPosRow = document.createElement("div");
+        renderPosPillsInto(dictPosRow, cardDraft.posList);
+        dictPosRow.className = "pos-pills-row";
+        headLeft.appendChild(dictPosRow);
+      }
 
       const ipaLine = [
         cardDraft.ipaUk ? `UK ${cardDraft.ipaUk}` : "",
@@ -6538,10 +6823,32 @@
         const b = document.createElement("div");
         b.className = "field-block";
         b.innerHTML = `<span class="field-label">Nghĩa tiếng Anh</span>`;
-        const p = document.createElement("p");
-        p.className = "field-value";
-        p.textContent = cardDraft.enDef;
-        b.appendChild(p);
+        if (Array.isArray(cardDraft.posSections) && cardDraft.posSections.length > 1) {
+          const stack = document.createElement("div");
+          stack.className = "cambridge-pos-stack";
+          cardDraft.posSections.forEach((sec) => {
+            const box = document.createElement("div");
+            box.className = `cambridge-pos-item ${sec.pos || ""}`;
+            const head = document.createElement("div");
+            head.className = "cambridge-pos-item-head";
+            const pill = document.createElement("span");
+            pill.className = `pos-pill ${sec.pos || ""}`;
+            pill.textContent = sec.fullPos || posAbbrToFullName(sec.pos);
+            head.appendChild(pill);
+            const defP = document.createElement("p");
+            defP.className = "cambridge-pos-item-def";
+            defP.textContent = sec.definition || "";
+            box.appendChild(head);
+            box.appendChild(defP);
+            stack.appendChild(box);
+          });
+          b.appendChild(stack);
+        } else {
+          const p = document.createElement("p");
+          p.className = "field-value";
+          p.textContent = cardDraft.enDef;
+          b.appendChild(p);
+        }
         card.appendChild(b);
       }
 
